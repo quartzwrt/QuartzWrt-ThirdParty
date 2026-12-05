@@ -65,8 +65,14 @@ for e in "${ENTRIES[@]}"; do
   if compgen -G "$ROOT/patches/$name/*.patch" >/dev/null; then
     for p in "$ROOT"/patches/"$name"/*.patch; do
       echo "   patch $(basename "$p")"
-      patch -p1 -d "$ROOT/$dest" --forward --batch --silent < "$p" \
+      # --no-backup-if-mismatch：带偏移/fuzz 应用时 GNU patch 默认留 .orig 备份
+      # （2026-12-05 实测：bandix Makefile 上游漂移 → .orig 进了机器人 PR #1）
+      patch -p1 -d "$ROOT/$dest" --forward --batch --silent --no-backup-if-mismatch < "$p" \
         || { echo "错误：$name 补丁应用失败（上游漂移？更新 patches/$name 后再同步）" >&2; exit 1; }
+    done
+    # 防御性清扫：任何残余备份/拒绝文件不得进镜像（失败本会 exit 1，.rej 不应存在）
+    find "$ROOT/$dest" -name '*.orig' -o -name '*.rej' | while read -r junk; do
+      echo "   清扫补丁残留：${junk#$ROOT/}"; rm -f "$junk"
     done
   fi
   echo "   → $dest（$(git -C "$TMP/$name" log -1 --format='%h %s')）"
