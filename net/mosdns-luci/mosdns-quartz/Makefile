@@ -6,7 +6,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=mosdns-quartz
 PKG_VERSION:=5.3.4
-PKG_RELEASE:=14
+PKG_RELEASE:=15
 
 PKG_SOURCE:=mosdns-$(PKG_VERSION).tar.gz
 # QuartzWrt 受控 Fork：包名改 mosdns-quartz 后，源码 tarball 顶层目录仍为
