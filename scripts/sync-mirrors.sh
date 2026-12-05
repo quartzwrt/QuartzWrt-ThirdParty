@@ -36,8 +36,13 @@ ENTRIES=(
   "qmodem|https://github.com/quartzwrt/QModem.git|quartz|.|qmodem|"
   "mosdns-luci|https://github.com/quartzwrt/luci-app-mosdns.git|quartz|.|net/mosdns-luci|"
   "fancontrol|https://github.com/JiaY-shi/fancontrol.git|v2.1.0|.|utils/fancontrol|"
-  "lucky|https://github.com/gdy666/luci-app-lucky.git|main|lucky|net/lucky|"
-  "luci-app-lucky|https://github.com/gdy666/luci-app-lucky.git|main|luci-app-lucky|net/luci-app-lucky|"
+  # lucky/luci-app-lucky 暂缓自动同步（2026-12-05 评估）：上游 main 已到 core v3.5.0 且
+  # core Makefile 改 PKG_HASH:=skip（违反本仓哈希锁定纪律）+ luci-app-lucky 菜单补丁断
+  # （001-menu.patch hunk FAILED）。镜像冻结在 FORKS.md 锁定 69305fe（core 2.27.2-r3），
+  # 恢复同步前须先做专项升级轮（恢复逐架构真实哈希 + 重写菜单补丁），届时把下面两行
+  # 取消注释（或改为升级后的锁定/tag）。
+  # "lucky|https://github.com/gdy666/luci-app-lucky.git|main|lucky|net/lucky|"
+  # "luci-app-lucky|https://github.com/gdy666/luci-app-lucky.git|main|luci-app-lucky|net/luci-app-lucky|"
 )
 
 want=("$@")
