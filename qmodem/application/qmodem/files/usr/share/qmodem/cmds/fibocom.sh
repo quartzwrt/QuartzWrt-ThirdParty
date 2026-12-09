@@ -202,6 +202,19 @@ cmd_gtcelllock_set()
     at "$1" "AT+GTCELLLOCK=$2"
 }
 
+#query cell lock state (MediaTek FM350)
+cmd_emmchlck_query()
+{
+    at "$1" "AT+EMMCHLCK?"
+}
+
+#set cell lock state (MediaTek FM350)
+#$2: parameter tail after AT+EMMCHLCK=
+cmd_emmchlck_set()
+{
+    at "$1" "AT+EMMCHLCK=$2"
+}
+
 #query signal quality
 cmd_csq()
 {

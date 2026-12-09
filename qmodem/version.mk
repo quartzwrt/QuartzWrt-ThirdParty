@@ -28,4 +28,4 @@ QMODEM_VERSION:=3.4.0_rc3
 # 上游基于 git commit-count 的自动 release 在该形态下恒为 1（实测 rev-list --count = 1），
 # 会导致 bump 锁定 commit 后版本号不变、apk 无法升级。故固定 release，由 QuartzWrt
 # 发布流程手动 bump（见 QuartzWrt-ThirdParty/docs/FORKS.md）。
-QMODEM_RELEASE:=1
+QMODEM_RELEASE:=2
