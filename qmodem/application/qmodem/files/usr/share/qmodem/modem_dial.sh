@@ -1332,6 +1332,21 @@ at_dial()
                     fi
                     ;;
                 "mediatek")
+                    # QuartzWrt: APN 为空/auto 时按 SIM 归属运营商（IMSI 前 5 位）自动推断，
+                    # 解决 FM350 无配置首次启动无法自动拨号；查不到映射则保持原语义。
+                    if [ -z "$apn" ] || [ "$apn" = "auto" ]; then
+                        local imsi plmn
+                        imsi=$(cmd_dial_command "$at_port" 'AT+CIMI' 2>/dev/null | tr -d '\r' | grep -oE '[0-9]{15}' | head -1)
+                        plmn=$(printf '%s' "$imsi" | cut -c1-5)
+                        case "$plmn" in
+                            46000|46002|46004|46007|46008) apn="cmnet" ;;
+                            46001|46006|46009) apn="3gnet" ;;
+                            46003|46005|46011) apn="ctnet" ;;
+                            46015) apn="cbnet" ;;
+                            *) apn="" ;;
+                        esac
+                        [ -n "$apn" ] && m_debug "auto apn: $apn (sim plmn ${plmn:-unknown})"
+                    fi
                     # delay=3
                     # [ "$apn" = "auto" ] || [ -z "$apn" ] && apn="cbnet"
                     if [ "$pdp_index" = "3" ];then
