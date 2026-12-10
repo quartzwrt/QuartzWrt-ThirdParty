@@ -857,8 +857,19 @@ set_network_prefer()
 # $1:AT串口
 get_voltage()
 {
-	local voltage=$(cmd_cbc "$at_port" | grep "+CBC:" | awk -F',' '{print $2}' | sed 's/\r//g')
-    [ -n $voltage ] && {
+    local voltage
+
+    case "$platform" in
+        "mediatek")
+            # FM350 (MTK)：+CBC/+GTLADC 均不支持（CME ERROR），不发命令，
+            # 避免每轮 base_info 在两条死命令上白等 ~2.5s。
+            ;;
+        *)
+            voltage=$(cmd_cbc "$at_port" | grep "+CBC:" | awk -F',' '{print $2}' | sed 's/\r//g')
+            ;;
+    esac
+
+    [ -n "$voltage" ] && {
         voltage="${voltage}mV"
     }
     add_plain_info_entry "voltage" "$voltage" "Voltage"
@@ -887,26 +898,37 @@ fibocom_temp_from_millideg()
 get_temperature()
 {
     #Temperature（温度）
-    response=$(cmd_mtsm_1_6 "$at_port" | grep "+MTSM: " | sed 's/+MTSM: //g' | sed 's/\r//g')
-
-    if [ -n "$response" ]; then
-        response="${response:0:2}"
-    else
-        #Fx160及以后型号
-        response=$(cmd_gtladc "$at_port" | grep "cpu" | awk -F' ' '{print $2}' | sed 's/\r//g')
-        response="${response:0:2}"
-    fi
-
-    [ -z "$response" ] && {
-        #联发科平台
+    if [ "$platform" = "mediatek" ]; then
+        # FM350 (MTK)：+MTSM/+GTLADC 不支持（CME ERROR），直接走
+        # +GTSENRDTEMP，省掉两条死命令的往返开销；空回复时仍回退 +MTSM
+        # 兜底其它 MTK 固件。
         response=$(cmd_gtsenrdtemp "$at_port" | grep "+GTSENRDTEMP: " | awk -F',' '{print $2}' | sed 's/\r//g')
         response=$(fibocom_temp_from_millideg "$response")
-    }
-    
-    [ -z "$response" ] && {
-        #紫光平台
-        response=$(cmd_mtsm "$at_port" | grep "+MTSM: " | sed 's/+MTSM: //g' | sed 's/\r//g')
-    }
+        [ -z "$response" ] && {
+            response=$(cmd_mtsm "$at_port" | grep "+MTSM: " | sed 's/+MTSM: //g' | sed 's/\r//g')
+        }
+    else
+        response=$(cmd_mtsm_1_6 "$at_port" | grep "+MTSM: " | sed 's/+MTSM: //g' | sed 's/\r//g')
+
+        if [ -n "$response" ]; then
+            response="${response:0:2}"
+        else
+            #Fx160及以后型号
+            response=$(cmd_gtladc "$at_port" | grep "cpu" | awk -F' ' '{print $2}' | sed 's/\r//g')
+            response="${response:0:2}"
+        fi
+
+        [ -z "$response" ] && {
+            #联发科平台
+            response=$(cmd_gtsenrdtemp "$at_port" | grep "+GTSENRDTEMP: " | awk -F',' '{print $2}' | sed 's/\r//g')
+            response=$(fibocom_temp_from_millideg "$response")
+        }
+
+        [ -z "$response" ] && {
+            #紫光平台
+            response=$(cmd_mtsm "$at_port" | grep "+MTSM: " | sed 's/+MTSM: //g' | sed 's/\r//g')
+        }
+    fi
 
     local temperature
     [ -n "$response" ] && {
