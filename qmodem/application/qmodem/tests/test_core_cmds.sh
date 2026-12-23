@@ -39,6 +39,10 @@ cmd_gtcurcar_query /dev/ttyUSB6
 [ "$observed_port" = /dev/ttyUSB6 ]
 [ "$observed" = 'AT+GTCURCAR?' ]
 
+cmd_gtsenrdtemp_all /dev/ttyUSB1
+[ "$observed_port" = /dev/ttyUSB1 ]
+[ "$observed" = 'AT+GTSENRDTEMP=0' ]
+
 get_function()
 {
     awk -v name="$1" '
@@ -176,6 +180,29 @@ eval "$(get_function fibocom_temp_from_millideg "$FIBOCOM_FILE")"
 [ "$(fibocom_temp_from_millideg 0)" = 0 ]
 [ "$(fibocom_temp_from_millideg 31)" = 31 ]
 [ -z "$(fibocom_temp_from_millideg '')" ]
+eval "$(get_function fibocom_mediatek_temp_raw "$FIBOCOM_FILE")"
+eval "$(get_function get_temperature "$FIBOCOM_FILE")"
+# FM350 GTSENRDTEMP=0: a raw value of 0 means the channel is unpopulated.
+fm350_zero=$(printf '\r\n+GTSENRDTEMP: 1,0\r\n+GTSENRDTEMP: 10,0\r\nOK\r\n')
+[ -z "$(fibocom_mediatek_temp_raw "$fm350_zero")" ]
+fm350_all=$(printf '\r\n+GTSENRDTEMP: 1,31070\r\n+GTSENRDTEMP: 10,46066\r\nOK\r\n')
+[ "$(fibocom_mediatek_temp_raw "$fm350_all")" = 31070 ]
+fm350_partial=$(printf '\r\n+GTSENRDTEMP: 1,0\r\n+GTSENRDTEMP: 10,46066\r\n+GTSENRDTEMP: 15,39000\r\nOK\r\n')
+[ "$(fibocom_mediatek_temp_raw "$fm350_partial")" = 46066 ]
+deg=$(printf '\302\260')
+added_temperature=
+add_plain_info_entry() { if [ "$1" = temperature ]; then added_temperature=$2; fi; }
+platform=mediatek
+cmd_gtsenrdtemp_all() { printf '%s' "$fm350_zero"; }
+cmd_mtsm() { printf '\r\n+CME ERROR: 100\r\n'; }
+get_temperature
+[ -z "$added_temperature" ]
+cmd_gtsenrdtemp_all() { printf '%s' "$fm350_all"; }
+get_temperature
+[ "$added_temperature" = "31.1${deg}C" ]
+cmd_gtsenrdtemp_all() { printf '%s' "$fm350_partial"; }
+get_temperature
+[ "$added_temperature" = "46.1${deg}C" ]
 [ "$(fibocom_trim_leading_zeros 000)" = 0 ]
 [ "$(fibocom_nr_band_from_arfcn 627264)" = 78 ]
 [ "$(fibocom_nr_band_from_arfcn 633984)" = 78 ]

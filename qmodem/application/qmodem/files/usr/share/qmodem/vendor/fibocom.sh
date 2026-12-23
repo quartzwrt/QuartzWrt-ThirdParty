@@ -893,16 +893,41 @@ fibocom_temp_from_millideg()
     fi
 }
 
+# Pick a valid reading from a MediaTek +GTSENRDTEMP=0 response.
+# Lines are "+GTSENRDTEMP: <id>,<millideg>" (0.001 C). Per the FM350 AT manual
+# §18.3 a raw value of 0 means the sensor channel is not populated/unavailable,
+# so zeros must not be shown as 0 C. Prefer sensor 1 (soc_max); otherwise use
+# the highest non-zero channel. Outputs raw millidegrees, or empty if none.
+fibocom_mediatek_temp_raw()
+{
+    printf '%s\n' "$1" | tr -d '\r' | awk -F'[:,]' '
+        /\+GTSENRDTEMP:/ {
+            id = $2; val = $3
+            gsub(/[^0-9]/, "", id)
+            gsub(/[^0-9-]/, "", val)
+            if (id == "" || val == "") next
+            v = val + 0
+            if (v <= 0) next
+            if (id == 1) soc = v
+            if (v > best) best = v
+        }
+        END {
+            if (soc > 0) print soc
+            else if (best > 0) print best
+        }
+    '
+}
+
 #获取温度
 # $1:AT串口
 get_temperature()
 {
     #Temperature（温度）
     if [ "$platform" = "mediatek" ]; then
-        # FM350 (MTK)：+MTSM/+GTLADC 不支持（CME ERROR），直接走
-        # +GTSENRDTEMP，省掉两条死命令的往返开销；空回复时仍回退 +MTSM
-        # 兜底其它 MTK 固件。
-        response=$(cmd_gtsenrdtemp "$at_port" | grep "+GTSENRDTEMP: " | awk -F',' '{print $2}' | sed 's/\r//g')
+        # FM350 (MTK)：+MTSM/+GTLADC 不支持（CME ERROR），走
+        # +GTSENRDTEMP=0 全通道读取；0 表示通道未装配（手册 §18.3），
+        # 优先 sensor 1 (soc_max)，否则取最高有效通道，全 0 时不报温度。
+        response=$(fibocom_mediatek_temp_raw "$(cmd_gtsenrdtemp_all "$at_port")")
         response=$(fibocom_temp_from_millideg "$response")
         [ -z "$response" ] && {
             response=$(cmd_mtsm "$at_port" | grep "+MTSM: " | sed 's/+MTSM: //g' | sed 's/\r//g')
@@ -930,10 +955,10 @@ get_temperature()
         }
     fi
 
-    local temperature
-    [ -n "$response" ] && {
-        temperature="${response}$(printf "\xc2\xb0")C"
-    }
+    local temperature=""
+    if [ -n "$response" ]; then
+        temperature="${response}$(printf "\302\260")C"
+    fi
 
     add_plain_info_entry "temperature" "$temperature" "Temperature"
 }

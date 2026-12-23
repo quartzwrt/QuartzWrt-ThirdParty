@@ -59,6 +59,12 @@ cmd_gtsenrdtemp()
     at "$1" "AT+GTSENRDTEMP=1"
 }
 
+#query all temperature sensors (FM350: id,millidegree lines)
+cmd_gtsenrdtemp_all()
+{
+    at "$1" "AT+GTSENRDTEMP=0"
+}
+
 #query temperature
 cmd_mtsm()
 {
