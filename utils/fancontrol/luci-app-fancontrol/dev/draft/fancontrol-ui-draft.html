@@ -1,0 +1,1727 @@
+<!doctype html>
+<html lang="zh-CN" data-zcode-design data-darkmode="false">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuartzWrt 风扇控制 · UI 草稿</title>
+<style>
+/* ==========================================================================
+   QuartzWrt 风扇控制 — UI 草稿（示意数据，不进入固件）
+   视觉 token 镜像自 luci-theme-quartz（Quiet Glass，v2.x）
+   ========================================================================== */
+:root {
+  --qz-bg-base: #ececf0;
+  --qz-bg-panel-rgb: 255, 255, 255;
+  --qz-bg-well-rgb: 242, 242, 247;
+  --qz-bg-raised: #ffffff;
+  --qz-chrome-rgb: 250, 250, 252;
+  --qz-chrome-solid: #fafafc;
+  --qz-scrim: rgba(244, 244, 246, .58);
+  --qz-border: rgba(0, 0, 0, .08);
+  --qz-border-strong: rgba(0, 0, 0, .12);
+  --qz-text: rgba(0, 0, 0, .85);
+  --qz-text-2: rgba(0, 0, 0, .55);
+  --qz-text-3: rgba(0, 0, 0, .30);
+  --qz-accent: #007aff;
+  --qz-accent-text: #0066cc;
+  --qz-primary-bg: #0062cc;
+  --qz-danger-bg: #b3261e;
+  --qz-ok: #34c759;
+  --qz-warn: #ff9500;
+  --qz-warn-text: #a34f00;
+  --qz-err: #ff3b30;
+  --qz-err-text: #d70015;
+  --qz-focus: rgba(0, 122, 255, .30);
+  --qz-hover: rgba(0, 0, 0, .04);
+  --qz-active: rgba(0, 0, 0, .08);
+  --qz-radius-lg: 16px;
+  --qz-radius: 12px;
+  --qz-radius-sm: 8px;
+  --qz-blur: 24px;
+  --qz-saturate: 1.5;
+  --qz-shadow-modal: 0 24px 64px rgba(0, 0, 0, .35);
+  --qz-font-sans: "MiSans VF", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif;
+  --qz-font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Noto Sans Mono CJK SC", monospace;
+  --qz-ease: cubic-bezier(.2, 0, 0, 1);
+  --qz-dur: 160ms;
+  --qz-space-1: 4px;
+  --qz-space-2: 6px;
+  --qz-space-3: 8px;
+  --qz-space-4: 10px;
+  --qz-space-5: 12px;
+  --qz-space-6: 16px;
+  --qz-space-7: 24px;
+  --qz-space-8: 32px;
+  --qz-bg-panel: rgb(var(--qz-bg-panel-rgb));
+  --qz-bg-well: rgb(var(--qz-bg-well-rgb));
+  --qz-chrome: rgb(var(--qz-chrome-rgb));
+  color-scheme: light;
+}
+html[data-darkmode="true"] {
+  --qz-bg-base: #1c1c1e;
+  --qz-bg-panel-rgb: 44, 44, 46;
+  --qz-bg-well-rgb: 28, 28, 30;
+  --qz-bg-raised: #3a3a3c;
+  --qz-chrome-rgb: 30, 30, 33;
+  --qz-chrome-solid: #141416;
+  --qz-scrim: rgba(13, 13, 15, .58);
+  --qz-border: rgba(255, 255, 255, .08);
+  --qz-border-strong: rgba(255, 255, 255, .12);
+  --qz-text: rgba(255, 255, 255, .95);
+  --qz-text-2: rgba(255, 255, 255, .70);
+  --qz-text-3: rgba(255, 255, 255, .40);
+  --qz-accent: #0a84ff;
+  --qz-accent-text: #64b5ff;
+  --qz-primary-bg: #0a5bbf;
+  --qz-ok: #30d158;
+  --qz-warn: #ff9f0a;
+  --qz-warn-text: #ffb340;
+  --qz-err: #ff453a;
+  --qz-err-text: #ff8a80;
+  --qz-focus: rgba(10, 132, 255, .35);
+  --qz-hover: rgba(255, 255, 255, .05);
+  --qz-active: rgba(255, 255, 255, .10);
+  --qz-shadow-modal: 0 24px 64px rgba(0, 0, 0, .55);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  min-width: 320px;
+  background: var(--qz-bg-base);
+  color: var(--qz-text);
+  font-family: var(--qz-font-sans);
+  font-size: 13px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button, input, select { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: var(--qz-accent-text); text-decoration: none; }
+a:hover { text-decoration: underline; }
+h1, h2, h3, p { margin: 0; }
+svg { display: block; }
+[hidden] { display: none !important; }
+.mono { font-family: var(--qz-font-mono); font-variant-numeric: tabular-nums; }
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+.i { width: 16px; height: 16px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.i-sm { width: 14px; height: 14px; }
+.i-lg { width: 20px; height: 20px; }
+:focus-visible { outline: 2px solid var(--qz-accent); outline-offset: 2px; box-shadow: 0 0 0 3px var(--qz-focus); border-radius: 6px; }
+.skip-link {
+  position: fixed; left: 12px; top: 12px; z-index: 200;
+  background: var(--qz-bg-raised); color: var(--qz-text);
+  border: 1px solid var(--qz-border-strong); border-radius: var(--qz-radius-sm);
+  padding: 8px 12px; transform: translateY(-100px);
+  transition: transform var(--qz-dur) var(--qz-ease);
+}
+.skip-link:focus { transform: translateY(0); }
+
+/* ---------- 草稿工具条（不属于产品 UI） ---------- */
+.draftbar {
+  position: sticky; top: 0; z-index: 100;
+  display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap;
+  padding: 9px 24px;
+  background: var(--qz-chrome-solid);
+  border-bottom: 1px solid var(--qz-border-strong);
+}
+.draft-id { display: flex; align-items: center; gap: 8px; min-width: 0; flex-wrap: wrap; }
+.draft-badge {
+  display: inline-flex; align-items: center; height: 22px; padding: 0 7px;
+  border: 1px solid var(--qz-border-strong); border-radius: 5px;
+  font-family: var(--qz-font-mono); font-size: 12px; font-weight: 600;
+  letter-spacing: .06em; color: var(--qz-text-2);
+}
+.draft-title { font-size: 12.5px; font-weight: 600; }
+.draft-sub { font-size: 12px; color: var(--qz-text-2); }
+.draft-sub b { font-weight: 500; color: var(--qz-text); }
+.draft-controls { margin-left: auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.seg {
+  display: inline-flex; padding: 2px; gap: 2px;
+  background: var(--qz-bg-well); border: 1px solid var(--qz-border); border-radius: 9px;
+}
+.seg button {
+  height: 28px; padding: 0 10px; border: 1px solid transparent; border-radius: 6px;
+  background: transparent; color: var(--qz-text-2); font-size: 12px; font-weight: 550;
+  white-space: nowrap; transition: background-color var(--qz-dur) var(--qz-ease), color var(--qz-dur) var(--qz-ease);
+}
+.seg button:hover { color: var(--qz-text); }
+.seg button[aria-selected="true"] {
+  background: var(--qz-bg-raised); border-color: var(--qz-border-strong); color: var(--qz-text);
+}
+.draft-select {
+  height: 32px; max-width: 190px; padding: 0 28px 0 10px;
+  background: var(--qz-bg-well); border: 1px solid var(--qz-border); border-radius: var(--qz-radius-sm);
+  font-size: 12px; color: var(--qz-text); cursor: pointer;
+}
+
+/* ---------- 产品页外框 ---------- */
+.appbar {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  height: 50px; padding: 0 24px;
+  background: var(--qz-chrome);
+  border-bottom: 1px solid var(--qz-border);
+}
+.brand { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 650; letter-spacing: -.01em; }
+.brand-mark { width: 25px; height: 25px; color: var(--qz-accent-text); }
+.crumbs { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--qz-text-2); }
+.sep { color: var(--qz-text-2); }
+.crumbs strong { font-weight: 600; color: var(--qz-text); }
+.appbar-right { margin-left: auto; display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--qz-text-2); white-space: nowrap; }
+.appbar-right .sep { color: var(--qz-text-2); }
+
+.page { max-width: 1360px; margin: 0 auto; padding: 22px 24px 46px; }
+.page-head { display: flex; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 14px; }
+.page-head-main { min-width: 0; }
+.eyebrow { margin-bottom: 3px; font-size: 12px; font-weight: 600; letter-spacing: .08em; color: var(--qz-text-2); }
+.page-head h1 { font-size: 25px; line-height: 1.2; font-weight: 650; letter-spacing: -.02em; }
+.page-desc { margin-top: 4px; max-width: 60ch; font-size: 13px; color: var(--qz-text-2); }
+.page-actions { margin-left: auto; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 6px; }
+
+/* ---------- 控件 ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  height: 32px; padding: 0 11px;
+  background: var(--qz-bg-raised); border: 1px solid var(--qz-border-strong);
+  border-radius: var(--qz-radius-sm); color: var(--qz-text);
+  font-size: 12px; font-weight: 550; white-space: nowrap;
+  transition: background-color var(--qz-dur) var(--qz-ease), opacity var(--qz-dur) var(--qz-ease), border-color var(--qz-dur) var(--qz-ease);
+}
+.btn:hover { background: color-mix(in srgb, var(--qz-bg-raised) 90%, var(--qz-text)); }
+.btn:active { opacity: .8; }
+.btn[disabled] { opacity: .42; cursor: not-allowed; }
+.btn-primary { background: var(--qz-primary-bg); border-color: transparent; color: #fff; }
+.btn-primary:hover { background: color-mix(in srgb, var(--qz-primary-bg) 88%, #fff); }
+.btn-ghost { background: transparent; border-color: transparent; color: var(--qz-text-2); }
+.btn-ghost:hover { background: var(--qz-hover); color: var(--qz-text); }
+.btn-sm { height: 28px; padding: 0 9px; font-size: 12px; }
+.switch { display: inline-flex; align-items: center; gap: 9px; cursor: pointer; font-size: 12px; font-weight: 550; color: var(--qz-text-2); user-select: none; }
+.switch input { position: absolute; opacity: 0; pointer-events: none; }
+.switch .track {
+  position: relative; width: 38px; height: 22px; flex: none;
+  background: var(--qz-bg-well); border: 1px solid var(--qz-border-strong); border-radius: 11px;
+  transition: background-color var(--qz-dur) var(--qz-ease), border-color var(--qz-dur) var(--qz-ease);
+}
+.switch .thumb {
+  position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%;
+  background: var(--qz-bg-raised); border: 1px solid var(--qz-border-strong);
+  transition: transform var(--qz-dur) var(--qz-ease), background-color var(--qz-dur) var(--qz-ease);
+}
+.switch input:checked + .track { background: var(--qz-accent); border-color: var(--qz-accent); }
+.switch input:checked + .track .thumb { transform: translateX(16px); background: #fff; border-color: transparent; }
+.switch input:focus-visible + .track { box-shadow: 0 0 0 3px var(--qz-focus); }
+.switch input:checked ~ .switch-label { color: var(--qz-text); }
+.chip {
+  display: inline-flex; align-items: center; gap: 5px;
+  min-height: 24px; padding: 1px 7px;
+  background: transparent; border: 1px solid var(--qz-border);
+  border-radius: 6px; color: var(--qz-text-2); font-size: 12px; font-weight: 500; white-space: nowrap;
+}
+.chip.accent { border-color: var(--qz-accent); color: var(--qz-accent-text); }
+.chip.warn { border-color: var(--qz-warn); color: var(--qz-warn-text); }
+.chip.mono { font-family: var(--qz-font-mono); font-variant-numeric: tabular-nums; }
+.dot { display: inline-block; width: 7px; height: 7px; flex: none; border-radius: 50%; background: var(--qz-text-3); }
+.dot.ok { background: var(--qz-ok); }
+.dot.warn { background: var(--qz-warn); }
+.dot.err { background: var(--qz-err); }
+.dot.accent { background: var(--qz-accent); }
+.status { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; color: var(--qz-text-2); white-space: nowrap; }
+.status.ok { color: var(--qz-text); }
+.status.warn { color: var(--qz-warn-text); }
+.status.err { color: var(--qz-err-text); }
+
+/* ---------- 卡片与栅格 ---------- */
+.card {
+  min-width: 0; background: var(--qz-bg-panel);
+  border: 1px solid var(--qz-border); border-radius: var(--qz-radius);
+}
+.card-head { display: flex; align-items: flex-start; gap: 12px; padding: 15px 16px 0; }
+.card-head-main { min-width: 0; }
+.card-title { font-size: 14px; font-weight: 600; letter-spacing: -.01em; }
+.card-sub { margin-top: 2px; font-size: 12px; color: var(--qz-text-2); }
+.card-head-aside { margin-left: auto; flex: none; display: flex; align-items: center; gap: 6px; }
+.card-body { padding: 12px 16px 16px; min-width: 0; }
+.card-foot {
+  display: flex; align-items: center; gap: 6px 10px; flex-wrap: wrap;
+  padding: 9px 16px 10px; border-top: 1px solid var(--qz-border);
+  font-size: 12px; color: var(--qz-text-2);
+}
+.card-foot .sep { color: var(--qz-text-2); }
+.card-foot .right { margin-left: auto; }
+.cols { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; align-items: stretch; margin-top: 12px; }
+.span-5 { grid-column: span 5; }
+.span-7 { grid-column: span 7; }
+.span-12 { grid-column: span 12; }
+.stack { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+/* ---------- 提示条 ---------- */
+.notice {
+  display: flex; align-items: flex-start; gap: 9px;
+  margin-bottom: 12px; padding: 10px 12px;
+  background: var(--qz-bg-panel); border: 1px solid var(--qz-border); border-radius: var(--qz-radius);
+  font-size: 13px; line-height: 1.55; color: var(--qz-text-2);
+}
+.notice .i { margin-top: 2px; color: var(--qz-text-2); }
+.notice.warn .i { color: var(--qz-warn-text); }
+.notice.err .i { color: var(--qz-err-text); }
+.notice strong { font-weight: 600; color: var(--qz-text); }
+.notice .notice-action { margin-left: auto; flex: none; }
+
+/* ---------- 顶部状态卡 ---------- */
+.hero { overflow: hidden; }
+.hero-grid { display: grid; grid-template-columns: minmax(220px, 1.1fr) minmax(260px, 1.35fr) minmax(280px, 1.3fr); }
+.hero-cell { min-width: 0; padding: 17px 18px 16px; }
+.hero-cell + .hero-cell { border-left: 1px solid var(--qz-border); }
+.hero-status-line { display: flex; align-items: center; gap: 7px; font-size: 12px; color: var(--qz-text-2); flex-wrap: wrap; }
+.hero-status-line strong { font-size: 12.5px; font-weight: 600; color: var(--qz-text); }
+.hero-status-line .sep { color: var(--qz-text-2); }
+.hero-temp-line { display: flex; align-items: baseline; gap: 8px; margin-top: 8px; }
+.hero-temp { font-family: var(--qz-font-mono); font-size: 46px; font-weight: 500; line-height: 1; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.hero-temp.is-muted { color: var(--qz-text-3); }
+.hero-unit { font-family: var(--qz-font-mono); font-size: 17px; color: var(--qz-text-2); }
+.hero-driver { margin-top: 8px; font-size: 12px; color: var(--qz-text-2); }
+.hero-driver b { font-weight: 600; color: var(--qz-text); }
+.hero-driver.is-warn b { color: var(--qz-warn-text); }
+.hero-driver.is-err b { color: var(--qz-err-text); }
+.hero-block-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 12px; color: var(--qz-text-2); }
+.hero-block-head .v { font-family: var(--qz-font-mono); font-size: 12px; color: var(--qz-text); }
+.range-visual { margin-top: 10px; min-height: 52px; }
+.range-visual svg { width: 100%; height: 52px; overflow: visible; }
+.range-legend { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 5px; font-size: 12px; color: var(--qz-text-2); }
+.range-legend .k { display: inline-flex; align-items: center; gap: 5px; }
+.range-legend .tick { width: 10px; height: 2px; border-radius: 1px; background: var(--qz-accent); }
+.range-legend .tick.muted { background: var(--qz-text-3); }
+.hero-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.metric-k { font-size: 12px; color: var(--qz-text-2); }
+.metric-v { display: flex; align-items: baseline; gap: 4px; margin-top: 3px; font-family: var(--qz-font-mono); font-variant-numeric: tabular-nums; }
+.metric-v .num { font-size: 30px; line-height: 1.1; font-weight: 500; letter-spacing: -.02em; }
+.metric-v .unit { font-size: 12px; color: var(--qz-text-2); }
+.metric-sub { margin-top: 5px; font-size: 12px; color: var(--qz-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mini-track { height: 5px; margin-top: 8px; border-radius: 3px; background: var(--qz-active); overflow: hidden; }
+.mini-track > i { display: block; height: 100%; border-radius: 3px; background: var(--qz-accent); }
+.metric.is-zero .mini-track > i { background: var(--qz-text-3); }
+.metric.is-failsafe .mini-track > i { background: var(--qz-warn); }
+
+/* ---------- 温控依据 ---------- */
+.source-groups { display: flex; flex-direction: column; gap: 13px; }
+.source-group-head { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; font-size: 12px; color: var(--qz-text-2); }
+.source-group-head .i { color: var(--qz-text-2); }
+.source-group-head .count { margin-left: auto; font-size: 12px; color: var(--qz-text-2); }
+.sensor-list { display: flex; flex-direction: column; gap: 4px; }
+.sensor-row {
+  position: relative; display: flex; align-items: center; gap: 9px; min-height: 48px;
+  padding: 6px 9px 6px 8px; cursor: pointer;
+  border: 1px solid transparent; border-radius: var(--qz-radius-sm);
+  transition: background-color var(--qz-dur) var(--qz-ease), border-color var(--qz-dur) var(--qz-ease), opacity var(--qz-dur) var(--qz-ease);
+}
+.sensor-row:hover { background: var(--qz-hover); }
+.sensor-row.is-selected { background: var(--qz-bg-well); border-color: var(--qz-border); }
+.sensor-row.is-driving { border-color: color-mix(in srgb, var(--qz-accent) 46%, var(--qz-border)); }
+.sensor-row.is-unavailable { background: transparent; }
+.sensor-row:has(input:focus-visible) { outline: 2px solid var(--qz-accent); outline-offset: 1px; box-shadow: 0 0 0 3px var(--qz-focus); border-radius: var(--qz-radius-sm); }
+.sensor-row input { position: absolute; opacity: 0; pointer-events: none; }
+.checkbox {
+  display: grid; place-items: center; flex: none; width: 18px; height: 18px;
+  border: 1.5px solid var(--qz-border-strong); border-radius: 5px; background: var(--qz-bg-raised);
+  color: transparent; transition: background-color var(--qz-dur) var(--qz-ease), border-color var(--qz-dur) var(--qz-ease), color var(--qz-dur) var(--qz-ease);
+}
+.checkbox .i { width: 12px; height: 12px; stroke-width: 2.2; }
+.sensor-row input:checked + .checkbox { background: var(--qz-accent); border-color: var(--qz-accent); color: #fff; }
+.sensor-icon {
+  display: grid; place-items: center; flex: none; width: 27px; height: 27px;
+  border: 1px solid var(--qz-border); border-radius: 7px; background: var(--qz-bg-raised); color: var(--qz-text-2);
+}
+.sensor-row.is-selected .sensor-icon { color: var(--qz-text); }
+.sensor-main { min-width: 0; flex: 1 1 auto; display: flex; flex-direction: column; gap: 1px; }
+.sensor-name { font-size: 12.5px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sensor-detail { font-size: 12px; color: var(--qz-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sensor-reading { flex: none; display: flex; align-items: baseline; gap: 3px; min-width: 62px; justify-content: flex-end; font-family: var(--qz-font-mono); font-variant-numeric: tabular-nums; }
+.sensor-reading b { font-size: 15px; font-weight: 500; }
+.sensor-reading small { font-size: 12px; color: var(--qz-text-2); }
+.sensor-reading.is-missing b { color: var(--qz-text-3); font-weight: 400; }
+.sensor-flag { flex: none; display: flex; align-items: center; justify-content: flex-end; width: 74px; }
+.sensor-flag .chip { font-size: 12px; }
+.sensor-empty {
+  display: flex; align-items: flex-start; gap: 8px; padding: 10px 10px;
+  background: var(--qz-bg-well); border: 1px dashed var(--qz-border-strong); border-radius: var(--qz-radius-sm);
+  font-size: 12px; line-height: 1.5; color: var(--qz-text-2);
+}
+.sensor-empty .i { margin-top: 2px; flex: none; }
+.sensor-empty b { display: block; margin-bottom: 1px; font-weight: 600; color: var(--qz-text); }
+.source-summary { display: flex; align-items: baseline; gap: 5px; flex-wrap: wrap; }
+.source-summary b { font-family: var(--qz-font-mono); font-weight: 500; color: var(--qz-text); }
+
+/* ---------- 趋势图 ---------- */
+.chart-legend { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-left: auto; font-size: 12px; color: var(--qz-text-2); }
+.chart-key { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.chart-key .line { display: inline-block; width: 13px; height: 2px; border-radius: 1px; background: var(--qz-accent); }
+.chart-key .line.pwm { background: var(--qz-text-2); }
+.chart-wrap { min-height: 0; }
+.chart-wrap svg { width: 100%; height: auto; overflow: visible; }
+.trend-layout { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 6px; align-items: stretch; }
+.trend-y { display: flex; flex-direction: column; justify-content: space-between; padding: 5px 0; font-family: var(--qz-font-mono); font-size: 12px; line-height: 1; color: var(--qz-text-2); text-align: right; }
+.trend-svg { min-width: 0; }
+.chart-x { display: flex; justify-content: space-between; margin: 1px 4px 0 34px; font-size: 12px; color: var(--qz-text-2); }
+.chart-empty { display: flex; align-items: center; justify-content: center; min-height: 170px; padding: 18px; border: 1px dashed var(--qz-border-strong); border-radius: var(--qz-radius-sm); background: var(--qz-bg-well); color: var(--qz-text-2); font-size: 12px; text-align: center; }
+
+/* ---------- 表单 ---------- */
+.field-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 14px; }
+.field-grid.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.field > label, .field-label { font-size: 12px; font-weight: 600; color: var(--qz-text-2); }
+.field .help { font-size: 12px; line-height: 1.5; color: var(--qz-text-2); }
+.field .err { font-size: 12px; color: var(--qz-err-text); }
+.input-affix {
+  display: flex; align-items: center; min-width: 0; height: 36px;
+  background: var(--qz-bg-well); border: 1px solid var(--qz-border); border-radius: var(--qz-radius-sm);
+  transition: border-color var(--qz-dur) var(--qz-ease), box-shadow var(--qz-dur) var(--qz-ease);
+}
+.input-affix:focus-within { border-color: var(--qz-accent); box-shadow: 0 0 0 3px var(--qz-focus); }
+.input-affix.is-invalid { border-color: var(--qz-err); }
+.input-affix input {
+  width: 100%; min-width: 0; height: 100%; padding: 0 4px 0 10px;
+  background: transparent; border: 0; outline: 0; font-family: var(--qz-font-mono); font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.input-affix input::-webkit-outer-spin-button, .input-affix input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.input-affix input[type=number] { -moz-appearance: textfield; appearance: textfield; }
+.input-affix .affix { flex: none; padding-right: 10px; font-size: 12px; color: var(--qz-text-2); }
+.input-plain {
+  width: 100%; height: 36px; padding: 0 10px;
+  background: var(--qz-bg-well); border: 1px solid var(--qz-border); border-radius: var(--qz-radius-sm);
+  outline: 0; font-size: 12px;
+}
+.input-plain:focus { border-color: var(--qz-accent); box-shadow: 0 0 0 3px var(--qz-focus); }
+.curve-visual { margin-bottom: 10px; }
+.curve-visual svg { width: 100%; height: auto; overflow: visible; }
+.curve-legend { display: flex; align-items: center; gap: 6px 14px; flex-wrap: wrap; margin-top: 6px; font-size: 12px; color: var(--qz-text-2); }
+.curve-legend .key { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.curve-legend .key i { display: inline-block; width: 12px; height: 2px; border-radius: 1px; background: var(--qz-accent); }
+.curve-legend .right { margin-left: auto; }
+.section-sep { height: 1px; margin: 14px 0 13px; background: var(--qz-border); }
+
+/* ---------- 硬件折叠 ---------- */
+.hardware-card { overflow: hidden; }
+.hardware-card summary {
+  display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 13px 16px;
+  cursor: pointer; list-style: none;
+}
+.hardware-card summary::-webkit-details-marker { display: none; }
+.hardware-card summary:hover { background: var(--qz-hover); }
+.hw-icon { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border: 1px solid var(--qz-border); border-radius: 8px; background: var(--qz-bg-well); color: var(--qz-text-2); }
+.hw-main { min-width: 0; flex: 1; }
+.hw-title { font-size: 13px; font-weight: 600; }
+.hw-sub { margin-top: 2px; font-size: 12px; color: var(--qz-text-2); overflow-wrap: anywhere; }
+.hw-chev { color: var(--qz-text-2); transition: transform var(--qz-dur) var(--qz-ease); }
+.hardware-card[open] .hw-chev { transform: rotate(180deg); }
+.hw-body { padding: 2px 16px 16px; border-top: 1px solid var(--qz-border); }
+.hw-detected { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin: 12px 0 14px; }
+.hw-detected > div { min-width: 0; padding: 9px 10px; background: var(--qz-bg-well); border-radius: var(--qz-radius-sm); }
+.hw-detected .k { font-size: 12px; color: var(--qz-text-2); }
+.hw-detected .v { margin-top: 2px; font-family: var(--qz-font-mono); font-size: 12px; color: var(--qz-text); overflow-wrap: anywhere; }
+.hw-detected .note { margin-top: 2px; font-size: 12px; color: var(--qz-text-2); }
+
+/* ---------- 保存条 ---------- */
+.savebar {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  margin-top: 12px; padding: 10px 12px 10px 14px;
+  background: var(--qz-bg-panel); border: 1px solid var(--qz-border-strong);
+  border-radius: var(--qz-radius);
+}
+.save-state { display: flex; align-items: center; gap: 7px; min-width: 0; font-size: 12px; color: var(--qz-text-2); }
+.save-state.dirty { color: var(--qz-text); }
+.savebar .save-actions { margin-left: auto; display: flex; align-items: center; gap: 6px; }
+.savebar .save-hint { font-size: 12px; color: var(--qz-text-2); }
+
+/* ---------- Dashboard 预览 ---------- */
+.dash-frame { margin-top: 2px; }
+.dash-mast { display: flex; align-items: flex-end; gap: 20px; flex-wrap: wrap; padding: 2px 0 14px; }
+.dash-mast h2 { font-size: 22px; line-height: 1.2; font-weight: 600; letter-spacing: -.02em; }
+.dash-mast .meta { margin-top: 4px; font-size: 12px; color: var(--qz-text-2); }
+.dash-summary { margin-left: auto; display: flex; align-items: flex-end; gap: 22px; flex-wrap: wrap; }
+.dash-summary .k { font-size: 12px; color: var(--qz-text-2); }
+.dash-summary .v { margin-top: 2px; font-family: var(--qz-font-mono); font-size: 13px; }
+.dash-card { padding: 15px 17px 14px; }
+.dash-card-head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.dash-card-title { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; color: var(--qz-text-2); letter-spacing: .02em; }
+.dash-link { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; font-size: 12px; color: var(--qz-text-2); }
+.dash-link:hover { color: var(--qz-text); text-decoration: none; }
+.dash-link .arrow { color: var(--qz-accent-text); font-family: var(--qz-font-mono); }
+.dash-meta { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin: -2px 0 10px; font-size: 12px; color: var(--qz-text-2); }
+.dash-grid { display: grid; grid-template-columns: minmax(180px, .8fr) minmax(190px, .9fr) minmax(0, 2.3fr); gap: 18px; align-items: stretch; }
+.dash-grid > div + div { padding-left: 18px; border-left: 1px solid var(--qz-border); }
+.dash-block-k { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; font-size: 12px; color: var(--qz-text-2); }
+.dash-fan-status { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; font-size: 12px; font-weight: 600; }
+.dash-fan-status.warn { color: var(--qz-warn-text); }
+.dash-fan-status.err { color: var(--qz-err-text); }
+.dash-fan-status .tag { margin-left: auto; font-family: var(--qz-font-mono); font-size: 12px; font-weight: 400; color: var(--qz-text-2); }
+.dash-pwm { display: flex; align-items: baseline; gap: 4px; font-family: var(--qz-font-mono); font-variant-numeric: tabular-nums; }
+.dash-pwm b { font-size: 28px; line-height: 1.1; font-weight: 500; letter-spacing: -.02em; }
+.dash-pwm span { font-size: 12px; color: var(--qz-text-2); }
+.dash-rpm { margin-top: 4px; font-size: 12px; color: var(--qz-text-2); }
+.dash-temp { display: flex; align-items: baseline; gap: 5px; font-family: var(--qz-font-mono); font-variant-numeric: tabular-nums; }
+.dash-temp b { font-size: 28px; line-height: 1.1; font-weight: 500; letter-spacing: -.02em; }
+.dash-temp span { font-size: 12px; color: var(--qz-text-2); }
+.dash-driver { margin-top: 4px; font-size: 12px; color: var(--qz-text-2); }
+.dash-driver b { font-weight: 600; color: var(--qz-text); }
+.dash-ramp { margin-top: 8px; }
+.dash-ramp svg { width: 100%; height: 24px; display: block; overflow: visible; }
+.dash-sensors { display: grid; grid-template-columns: repeat(var(--dash-cols, 3), minmax(0, 1fr)); gap: 0; min-width: 0; }
+.dash-sensor { min-width: 0; padding: 0 12px; }
+.dash-sensor:first-child { padding-left: 0; }
+.dash-sensor + .dash-sensor { border-left: 1px solid var(--qz-border); }
+.dash-sensor-top { display: flex; align-items: center; gap: 5px; min-width: 0; font-size: 12px; color: var(--qz-text-2); }
+.dash-sensor-name { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-sensor-top .dot { width: 6px; height: 6px; }
+.dash-sensor-val { display: flex; align-items: baseline; gap: 3px; margin-top: 4px; font-family: var(--qz-font-mono); font-variant-numeric: tabular-nums; }
+.dash-sensor-val b { font-size: 18px; line-height: 1.15; font-weight: 500; }
+.dash-sensor-val span { font-size: 12px; color: var(--qz-text-2); }
+.dash-sensor-sub { margin-top: 2px; min-height: 15px; font-size: 12px; color: var(--qz-text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.dash-sensor.is-unavailable .dash-sensor-val b { color: var(--qz-text-3); }
+.dash-sensor .is-driver { color: var(--qz-accent-text); }
+.dash-foot { display: flex; align-items: center; gap: 8px 12px; flex-wrap: wrap; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--qz-border); font-size: 12px; color: var(--qz-text-2); }
+.dash-foot .right { margin-left: auto; }
+.dash-empty { display: flex; align-items: center; gap: 10px; padding: 8px 0 2px; font-size: 12.5px; color: var(--qz-text-2); }
+.dash-empty .i { color: var(--qz-text-2); }
+.dash-empty b { display: block; font-size: 13px; font-weight: 600; color: var(--qz-text); }
+.draft-footnote { margin-top: 12px; font-size: 12px; line-height: 1.6; color: var(--qz-text-2); }
+.draft-footnote b { font-weight: 600; color: var(--qz-text); }
+
+/* ---------- toast ---------- */
+.toast {
+  position: fixed; left: 50%; bottom: 22px; z-index: 150;
+  display: flex; align-items: center; gap: 8px;
+  max-width: calc(100vw - 28px); padding: 9px 12px;
+  background: var(--qz-bg-raised); border: 1px solid var(--qz-border-strong); border-radius: var(--qz-radius-sm);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, .16);
+  font-size: 12px; color: var(--qz-text);
+  transform: translate(-50%, 14px); opacity: 0; pointer-events: none;
+  transition: opacity var(--qz-dur) var(--qz-ease), transform var(--qz-dur) var(--qz-ease);
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast .i { color: var(--qz-ok); }
+.toast.warn .i { color: var(--qz-warn-text); }
+
+/* ---------- SVG 图内样式 ---------- */
+.rz-grid { stroke: var(--qz-border); stroke-width: 1; }
+.rz-axis { stroke: var(--qz-border-strong); stroke-width: 1; }
+.rz-line { fill: none; stroke: var(--qz-accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.rz-line-muted { fill: none; stroke: var(--qz-text-3); stroke-width: 1.5; stroke-dasharray: 3 4; }
+.rz-marker { fill: var(--qz-bg-panel); stroke: var(--qz-accent); stroke-width: 2; }
+.chart-grid { stroke: var(--qz-border); stroke-width: 1; }
+.chart-path-temp { fill: none; stroke: var(--qz-accent); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.chart-path-pwm { fill: none; stroke: var(--qz-text-2); stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 4 4; }
+.chart-dot-temp { fill: var(--qz-accent); }
+.chart-dot-pwm { fill: var(--qz-text-2); }
+.dash-ramp-bg { stroke: var(--qz-border-strong); stroke-width: 2; stroke-linecap: round; }
+.dash-ramp-fill { stroke: var(--qz-accent); stroke-width: 2; stroke-linecap: round; }
+.dash-ramp-dot { fill: var(--qz-bg-panel); stroke: var(--qz-accent); stroke-width: 2; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1180px) {
+  .hero-grid { grid-template-columns: 1fr 1fr; }
+  .hero-cell:first-child { grid-column: 1 / -1; border-bottom: 1px solid var(--qz-border); }
+  .hero-cell:nth-child(2) { border-left: 0; }
+  .span-7, .span-5 { grid-column: span 12; }
+  .dash-grid { grid-template-columns: 1fr 1fr; }
+  .dash-grid > .dash-sensors-wrap { grid-column: 1 / -1; padding-left: 0; padding-top: 14px; border-left: 0; border-top: 1px solid var(--qz-border); }
+}
+@media (max-width: 860px) {
+  .draftbar { padding: 8px 16px; }
+  .draft-controls { margin-left: 0; width: 100%; }
+  .draft-select { max-width: none; flex: 1 1 160px; }
+  .seg { flex: 1 1 auto; }
+  .seg button { flex: 1; }
+  .page { padding: 16px 16px 36px; }
+  .page-head h1 { font-size: 22px; }
+  .page-actions { margin-left: 0; padding-top: 0; }
+  .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hw-detected { grid-template-columns: 1fr; }
+  .chart-legend { margin-left: 0; }
+  .card-head { flex-wrap: wrap; }
+  .hero-cell { padding: 15px 14px; }
+}
+@media (max-width: 620px) {
+  body { font-size: 13px; }
+  .appbar { height: auto; min-height: 46px; padding: 8px 16px; gap: 8px 12px; }
+  .crumbs { order: 3; width: 100%; }
+  .appbar-right { margin-left: auto; font-size: 12px; }
+  .page { padding: 14px 16px 32px; }
+  .hero-grid { grid-template-columns: 1fr; }
+  .hero-cell:first-child { grid-column: auto; border-bottom: 0; }
+  .hero-cell + .hero-cell { border-left: 0; border-top: 1px solid var(--qz-border); }
+  .hero-temp { font-size: 40px; }
+  .hero-stats { gap: 14px; }
+  .sensor-row { flex-wrap: wrap; gap: 6px 8px; padding: 8px; }
+  .sensor-row .sensor-main { flex: 1 1 140px; }
+  .sensor-detail { white-space: normal; overflow: visible; text-overflow: clip; overflow-wrap: anywhere; line-height: 1.4; }
+  .sensor-flag { width: auto; margin-left: auto; }
+  .sensor-reading { min-width: 0; }
+  .field-grid, .field-grid.two { grid-template-columns: 1fr; }
+  .input-affix, .input-plain { height: 40px; }
+  .savebar { padding: 9px 12px; }
+  .savebar .save-actions { margin-left: 0; width: 100%; }
+  .savebar .save-actions .btn { flex: 1; height: 36px; }
+  .save-hint { display: none; }
+  .dash-grid { grid-template-columns: 1fr; gap: 14px; }
+  .dash-grid > div + div { padding-left: 0; padding-top: 14px; border-left: 0; border-top: 1px solid var(--qz-border); }
+  .dash-sensors { grid-template-columns: 1fr !important; gap: 10px; }
+  .dash-sensor { padding: 0 !important; }
+  .dash-sensor + .dash-sensor { border-left: 0; border-top: 0; padding-top: 0; }
+  .dash-sensor { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 10px; }
+  .dash-sensor-top { grid-column: 1; }
+  .dash-sensor-val { grid-column: 2; grid-row: 1 / span 2; align-self: center; margin-top: 0; }
+  .dash-sensor-sub { grid-column: 1; }
+  .dash-mast { align-items: flex-start; }
+  .dash-summary { margin-left: 0; }
+  .dash-foot .right { margin-left: 0; }
+  .card-body { padding: 12px 12px 14px; }
+  .card-head { padding: 14px 12px 0; }
+  .card-foot { padding: 9px 12px 10px; }
+  .sensor-flag .chip { min-height: 20px; }
+}
+@media (max-width: 380px) {
+  .seg button { padding: 0 7px; font-size: 12px; }
+  .hero-stats { grid-template-columns: 1fr 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<!-- 内联图标：全部手绘线条，不使用 emoji -->
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <defs>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.2 4.2L19 7"/></symbol>
+    <symbol id="i-cpu" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".7"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/></symbol>
+    <symbol id="i-modem" viewBox="0 0 24 24"><rect x="7" y="11" width="10" height="8" rx="2"/><path d="M12 11V8M8.5 8a5 5 0 017 0M6 5.5a8 8 0 0112 0M9 21h6"/><circle cx="12" cy="15" r="1"/></symbol>
+    <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M4.5 9.5a11 11 0 0115 0M7.7 13a6.5 6.5 0 018.6 0M10.6 16.3a2.3 2.3 0 012.8 0"/><circle cx="12" cy="19" r="1"/></symbol>
+    <symbol id="i-fan" viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.2"/><path d="M12 9.8c0-3.6 1.2-6.3 3.2-6.3 1.7 0 2.7 1.5 2.7 2.8 0 2.2-2.5 3.5-5.9 3.5ZM14.2 12c3.6 0 6.3 1.2 6.3 3.2 0 1.7-1.5 2.7-2.8 2.7-2.2 0-3.5-2.5-3.5-5.9ZM12 14.2c0 3.6-1.2 6.3-3.2 6.3-1.7 0-2.7-1.5-2.7-2.8 0-2.2 2.5-3.5 5.9-3.5ZM9.8 12c-3.6 0-6.3-1.2-6.3-3.2 0-1.7 1.5-2.7 2.8-2.7 2.2 0 3.5 2.5 3.5 5.9Z"/></symbol>
+    <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 4.5l8.2 14.2H3.8L12 4.5Z"/><path d="M12 9.5v4.2M12 16.5v.2"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 7.8v.2"/></symbol>
+    <symbol id="i-theme" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 010 16Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-chevron" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="3"/><path d="M9 1.8v3.2M15 1.8v3.2M9 19v3.2M15 19v3.2M1.8 9H5M1.8 15H5M19 9h3.2M19 15h3.2"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5V4Z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/></symbol>
+    <symbol id="i-quartz" viewBox="0 0 32 32"><path d="M16 3.2l9.6 5.5v10.7L16 28.8l-9.6-9.4V8.7L16 3.2Z"/><path d="M16 3.2v9.2m0 0l9.6-3.7M16 12.4L6.4 8.7M16 12.4v16.4M16 12.4l9.6 7M16 12.4l-9.6 7"/></symbol>
+  </defs>
+</svg>
+
+<!-- 审阅工具条：不属于产品界面 -->
+<div class="draftbar">
+  <div class="draft-id">
+    <span class="draft-badge">UI 草稿</span>
+    <span class="draft-title">风扇控制 &amp; Dashboard 卡片</span>
+    <span class="draft-sub">示意数据 · 不影响设计评审结论</span>
+  </div>
+  <div class="draft-controls">
+    <div class="seg" role="tablist" aria-label="预览视图">
+      <button type="button" role="tab" data-view="fan" aria-selected="true">控制页</button>
+      <button type="button" role="tab" data-view="dash" aria-selected="false">Dashboard 卡片</button>
+    </div>
+    <label>
+      <span class="sr-only">预览状态</span>
+      <select id="scenario" class="draft-select" aria-label="预览状态">
+        <option value="normal">运行中 · 三路来源</option>
+        <option value="disabled">已停用</option>
+        <option value="partial">部分来源不可用</option>
+        <option value="all-down">全部来源不可用 · 保护全速</option>
+        <option value="no-wifi">未发现 Wi‑Fi 传感器</option>
+      </select>
+    </label>
+    <button type="button" class="btn btn-sm" id="themeBtn" aria-pressed="false">
+      <svg class="i i-sm" aria-hidden="true"><use href="#i-theme"/></svg>
+      <span id="themeLabel">切换深色</span>
+    </button>
+  </div>
+</div>
+
+<div class="appbar">
+  <div class="brand">
+    <svg class="brand-mark" aria-hidden="true"><use href="#i-quartz"/></svg>
+    <span>QuartzWrt</span>
+  </div>
+  <div class="crumbs" id="crumb" aria-label="当前位置">
+    <span>系统</span><span class="sep">/</span><strong>风扇控制</strong>
+  </div>
+  <div class="appbar-right">
+    <span class="dot ok"></span>
+    <span>路由器在线</span><span class="sep">·</span><span>NL68K 示意</span>
+  </div>
+</div>
+
+<main id="main">
+  <!-- ===================== 风扇控制页 ===================== -->
+  <div class="page" id="view-fan">
+    <header class="page-head">
+      <div class="page-head-main">
+        <div class="eyebrow">系统</div>
+        <h1>风扇控制</h1>
+        <p class="page-desc">按已选温度来源中的最高温自动调节风扇；来源失效时保留其他有效读数，全部失效则进入保护转速。</p>
+      </div>
+      <div class="page-actions">
+        <label class="switch" for="enableSwitch">
+          <input type="checkbox" id="enableSwitch" checked>
+          <span class="track"><span class="thumb"></span></span>
+          <span class="switch-label" id="enableLabel">自动温控已启用</span>
+        </label>
+      </div>
+    </header>
+
+    <div class="notice" id="stateNotice" role="status" hidden>
+      <svg class="i" aria-hidden="true"><use href="#i-info" id="stateNoticeIcon"/></svg>
+      <div id="stateNoticeText"></div>
+    </div>
+
+    <!-- 顶部状态卡 -->
+    <section class="card hero" aria-labelledby="heroAria">
+      <h2 class="sr-only" id="heroAria">当前控制状态</h2>
+      <div class="hero-grid">
+        <div class="hero-cell">
+          <div class="hero-status-line">
+            <span class="dot ok" id="heroDot"></span>
+            <strong id="heroState">运行中</strong>
+            <span class="sep">·</span>
+            <span id="heroStateSub">所选来源最高温</span>
+          </div>
+          <div class="hero-temp-line">
+            <span class="hero-temp" id="heroTemp">54.2</span>
+            <span class="hero-unit" id="heroUnit">°C</span>
+          </div>
+          <div class="hero-driver" id="heroDriver">当前由 <b>CPU / SoC</b> 驱动</div>
+        </div>
+
+        <div class="hero-cell">
+          <div class="hero-block-head">
+            <span>温控区间</span>
+            <span class="v" id="heroRange">40–75 °C</span>
+          </div>
+          <div class="range-visual" id="heroRangeVisual" role="img" aria-label="温控区间示意"></div>
+          <div class="range-legend">
+            <span class="k"><i class="tick"></i><span id="legendStart">40 °C 起转</span></span>
+            <span class="k"><i class="tick muted"></i><span id="legendFull">75 °C 全速</span></span>
+          </div>
+        </div>
+
+        <div class="hero-cell">
+          <div class="hero-stats">
+            <div class="metric" id="metricPwm">
+              <div class="metric-k">PWM 输出</div>
+              <div class="metric-v"><span class="num" id="heroPwm">55</span><span class="unit">%</span></div>
+              <div class="mini-track"><i id="heroPwmBar" style="width:55%"></i></div>
+              <div class="metric-sub" id="heroPwmRaw">PWM 140 / 255</div>
+            </div>
+            <div class="metric" id="metricRpm">
+              <div class="metric-k">风扇转速</div>
+              <div class="metric-v"><span class="num" id="heroRpm">1,808</span><span class="unit">RPM</span></div>
+              <div class="metric-sub" id="heroRpmRaw">fan1_input · 实测</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="cols">
+      <!-- 温控依据 -->
+      <section class="card span-7" aria-labelledby="sourcesTitle">
+        <div class="card-head">
+          <div class="card-head-main">
+            <h2 class="card-title" id="sourcesTitle">温控依据</h2>
+            <p class="card-sub">勾选参与调速的传感器；有效温度取所选来源中的最高值。</p>
+          </div>
+          <div class="card-head-aside"><span class="chip accent">取最高温</span></div>
+        </div>
+        <div class="card-body">
+          <div class="source-groups" id="sourceGroups"></div>
+        </div>
+        <div class="card-foot">
+          <span class="source-summary" id="sourceSummary"></span>
+          <span class="right" id="sourceHint">取消勾选不会删除来源配置</span>
+        </div>
+      </section>
+
+      <!-- 趋势 -->
+      <section class="card span-5" aria-labelledby="trendTitle">
+        <div class="card-head">
+          <div class="card-head-main">
+            <h2 class="card-title" id="trendTitle">最近 2 分钟</h2>
+          </div>
+          <div class="chart-legend" aria-hidden="true">
+            <span class="chart-key"><i class="line"></i>温度</span>
+            <span class="chart-key"><i class="line pwm"></i>PWM</span>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-wrap" id="trendWrap"></div>
+          <div class="chart-x" aria-hidden="true"><span>-2 分钟</span><span>-1 分钟</span><span>现在</span></div>
+        </div>
+        <div class="card-foot">
+          <span>每 5 秒采样</span><span class="sep">·</span><span class="right" id="trendNote">温度与 PWM 共用 0–100 刻度</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="cols">
+      <!-- 风扇曲线 -->
+      <section class="card span-7" aria-labelledby="curveTitle">
+        <div class="card-head">
+          <div class="card-head-main">
+            <h2 class="card-title" id="curveTitle">风扇曲线</h2>
+            <p class="card-sub">在起转温度与全速温度之间线性提升 PWM；回差用于避免频繁启停。</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="curve-visual" id="curveVisual"></div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="fStart">起转温度</label>
+              <div class="input-affix" id="wrapStart"><input id="fStart" type="number" inputmode="decimal" step="1" value="40"><span class="affix">°C</span></div>
+              <span class="help">低于此温度且已停转时，风扇保持停止。</span>
+            </div>
+            <div class="field">
+              <label for="fFull">全速温度</label>
+              <div class="input-affix" id="wrapFull"><input id="fFull" type="number" inputmode="decimal" step="1" value="75"><span class="affix">°C</span></div>
+              <span class="help" id="helpFull">到达后输出最大 PWM。</span>
+            </div>
+            <div class="field">
+              <label for="fHyst">停止回差</label>
+              <div class="input-affix"><input id="fHyst" type="number" inputmode="decimal" step="1" value="3"><span class="affix">°C</span></div>
+              <span class="help">启动后需再降这么多才停转。</span>
+            </div>
+            <div class="field">
+              <label for="fStartPct">最低运行转速</label>
+              <div class="input-affix" id="wrapStartPct"><input id="fStartPct" type="number" inputmode="numeric" step="1" value="25"><span class="affix">%</span></div>
+              <span class="help" id="helpStartPct">对应 PWM 64 / 255。</span>
+            </div>
+            <div class="field">
+              <label for="fMaxPct">最大输出</label>
+              <div class="input-affix" id="wrapMaxPct"><input id="fMaxPct" type="number" inputmode="numeric" step="1" value="100"><span class="affix">%</span></div>
+              <span class="help" id="helpMaxPct">对应 PWM 255 / 255。</span>
+            </div>
+            <div class="field">
+              <label for="fInterval">轮询间隔</label>
+              <div class="input-affix"><input id="fInterval" type="number" inputmode="numeric" step="1" value="5"><span class="affix">秒</span></div>
+              <span class="help">温度采样与控制输出的周期。</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 启动与保护 -->
+      <section class="card span-5" aria-labelledby="safetyTitle">
+        <div class="card-head">
+          <div class="card-head-main">
+            <h2 class="card-title" id="safetyTitle">启动与保护</h2>
+            <p class="card-sub">全速保护值关系到过热安全，修改前请确认风道与风扇规格。</p>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="field-grid two">
+            <div class="field">
+              <label for="fKick">启动助推 PWM</label>
+              <div class="input-affix"><input id="fKick" type="number" inputmode="numeric" step="1" value="100"><span class="affix">%</span></div>
+              <span class="help">停转风扇起转时短暂施加，帮助克服静摩擦。</span>
+            </div>
+            <div class="field">
+              <label for="fKickMs">助推持续时间</label>
+              <div class="input-affix"><input id="fKickMs" type="number" inputmode="numeric" step="50" value="500"><span class="affix">ms</span></div>
+              <span class="help">PWM 设为 0% 或 0 ms 可关闭助推。</span>
+            </div>
+            <div class="field">
+              <label for="fFail">传感器失效时</label>
+              <div class="input-affix"><input id="fFail" type="number" inputmode="numeric" step="1" value="100"><span class="affix">%</span></div>
+              <span class="help">全部所选来源不可用时使用。建议保持 100%。</span>
+            </div>
+            <div class="field">
+              <label for="fExit">服务退出时</label>
+              <div class="input-affix"><input id="fExit" type="number" inputmode="numeric" step="1" value="100"><span class="affix">%</span></div>
+              <span class="help">守护进程停止或重启前写入的兜底值。</span>
+            </div>
+          </div>
+          <div class="section-sep"></div>
+          <div class="notice" style="margin-bottom:0">
+            <svg class="i" aria-hidden="true"><use href="#i-warn"/></svg>
+            <div><strong>当前保护值：</strong>全部温度来源失效时以 100% 运行；服务退出时写入 100%，不会因传感器掉线而停转。</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 硬件折叠 -->
+    <details class="card hardware-card" style="margin-top:12px">
+      <summary>
+        <span class="hw-icon"><svg class="i" aria-hidden="true"><use href="#i-chip"/></svg></span>
+        <span class="hw-main">
+          <span class="hw-title" style="display:block">硬件与内核协调</span>
+          <span class="hw-sub" style="display:block">已自动识别 PWM 输出与温控曲线 · 内核散热触发点已由本服务协调</span>
+        </span>
+        <svg class="i hw-chev" aria-hidden="true"><use href="#i-chevron"/></svg>
+      </summary>
+      <div class="hw-body">
+        <div class="hw-detected">
+          <div><div class="k">PWM 输出</div><div class="v">/sys/class/hwmon/hwmon2/pwm1</div><div class="note">手动模式 · pwm1_enable=1</div></div>
+          <div><div class="k">内核散热设备</div><div class="v">/sys/class/thermal/cooling_device0</div><div class="note">step_wise 触发点已暂停</div></div>
+          <div><div class="k">温度自动发现</div><div class="v">thermal_zone0/temp</div><div class="note">CPU / SoC · 毫摄氏度（÷1000）</div></div>
+        </div>
+        <div class="field-grid two">
+          <div class="field">
+            <label for="fPwm">PWM 输出</label>
+            <input class="input-plain mono" id="fPwm" value="auto" readonly>
+            <span class="help">自动优先选择名为 pwmfan 的 hwmon；多风扇设备可显式指定路径。</span>
+          </div>
+          <div class="field">
+            <label for="fCooling">内核散热协调</label>
+            <input class="input-plain mono" id="fCooling" value="auto" readonly>
+            <span class="help">自动仅在存在唯一 pwm-fan 散热设备时接管；不修改 hot / critical 触发点。</span>
+          </div>
+          <div class="field">
+            <label for="fTempInput">CPU / SoC 温度输入</label>
+            <input class="input-plain mono" id="fTempInput" value="auto" readonly>
+            <span class="help">CPU 温度来源使用此设置；5G 与 Wi‑Fi 来源在“温控依据”中单独勾选。</span>
+          </div>
+          <div class="field">
+            <label for="fThermalZone">首选热区类型</label>
+            <input class="input-plain mono" id="fThermalZone" value="auto" readonly>
+            <span class="help">例如 cpu-thermal / soc-thermal；仅自动发现 CPU 温度时生效。</span>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 保存操作条 -->
+    <div class="savebar" id="saveBar" role="region" aria-label="保存设置">
+      <div class="save-state" id="saveState">
+        <span class="dot ok" id="dirtyDot"></span>
+        <span id="dirtyText">所有更改已保存</span>
+      </div>
+      <span class="save-hint">保存后立即重启风扇控制服务</span>
+      <div class="save-actions">
+        <button type="button" class="btn btn-ghost" id="discardBtn" disabled>放弃更改</button>
+        <button type="button" class="btn btn-primary" id="saveBtn">
+          <svg class="i i-sm" aria-hidden="true"><use href="#i-save"/></svg>保存并应用
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== Dashboard 预览 ===================== -->
+  <div class="page" id="view-dash" hidden>
+    <header class="page-head">
+      <div class="page-head-main">
+        <div class="eyebrow">概览</div>
+        <h1>仪表盘</h1>
+        <p class="page-desc">Dashboard 卡片在全宽栅格中的呈现与状态变化。</p>
+      </div>
+      <div class="page-actions"><span class="chip">条件卡片 · 已安装 fancontrol 时显示</span></div>
+    </header>
+
+    <div class="dash-frame">
+      <div class="dash-mast">
+        <div>
+          <h2>NL68K</h2>
+          <div class="meta">QuartzWrt · Linux 6.12 · 示意设备</div>
+        </div>
+        <div class="dash-summary">
+          <div><div class="k">运行时长</div><div class="v">3d 4h 12m</div></div>
+          <div><div class="k">上行</div><div class="v">5G · FM350-GL</div></div>
+          <div><div class="k">温度源</div><div class="v" id="dashSourceCount">3 路</div></div>
+        </div>
+      </div>
+
+      <section class="card dash-card" id="dashFanCard" aria-labelledby="dashFanTitle">
+        <div class="dash-card-head">
+          <h2 class="dash-card-title" id="dashFanTitle">温度与风扇</h2>
+          <a class="dash-link" href="#fan" id="dashFanLink">风扇控制 <span class="arrow" aria-hidden="true">→</span></a>
+        </div>
+        <div id="dashFanBody"></div>
+      </section>
+
+      <p class="draft-footnote"><b>草稿备注：</b>卡片占据 Dashboard 一整行，位置在“蜂窝”与“设备与流量”之间；未安装风扇控制时整卡隐藏。已停用与故障状态不改变整卡背景，只通过状态点/文字和数值区分。</p>
+    </div>
+  </div>
+</main>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (id) { return document.getElementById(id); };
+  var clamp = function (v, lo, hi) { return Math.min(hi, Math.max(lo, v)); };
+  var fmt1 = function (v) { return v == null || !isFinite(v) ? '—' : Number(v).toFixed(1); };
+  var fmtDeg = function (v) {
+    if (!Number.isFinite(Number(v))) return '—';
+    return Number.isInteger(Number(v)) ? String(Number(v)) : Number(v).toFixed(1);
+  };
+  var tempDomain = function (c) {
+    return { min: Math.min(20, Math.floor(c.start / 10) * 10 - 10), max: Math.max(90, Math.ceil(c.full / 10) * 10 + 10) };
+  };
+  var fmtRpm = function (v) { return v == null ? '—' : Math.round(v).toLocaleString('en-US'); };
+  var finiteOr = function (v, fallback) { return Number.isFinite(v) ? v : fallback; };
+  var pctToRaw = function (pct) { return clamp(Math.round(pct * 2.55), 0, 255); };
+  var rawToPct = function (raw) { return Math.round(raw * 100 / 255); };
+  var rpmFromRaw = function (raw) { return raw > 0 ? Math.round(820 + raw / 255 * 1800) : 0; };
+
+  var DEFAULTS = {
+    enabled: true, start: 40, full: 75, hyst: 3, startPct: 25, maxPct: 100,
+    interval: 5, kick: 100, kickMs: 500, fail: 100, exit: 100
+  };
+  var BASE_SENSORS = [
+    { id: 'cpu', kind: 'cpu', name: 'CPU / SoC', detail: 'thermal_zone0 · soc_thermal', temp: 54.2, available: true },
+    { id: 'modem:modem1', kind: 'modem', name: 'FM350-GL', detail: 'qmodem · modem1', temp: 43.8, available: true },
+    { id: 'wifi:mt7915_phy0', kind: 'wifi', name: 'MediaTek MT7915', detail: 'phy0 · hwmon7', temp: 51.6, available: true }
+  ];
+  var GROUPS = [
+    { kind: 'cpu', label: 'CPU / SoC', icon: '#i-cpu' },
+    { kind: 'modem', label: '5G 模组', icon: '#i-modem' },
+    { kind: 'wifi', label: 'Wi‑Fi 模组', icon: '#i-wifi' }
+  ];
+  var INPUT_IDS = {
+    start: 'fStart', full: 'fFull', hyst: 'fHyst', startPct: 'fStartPct', maxPct: 'fMaxPct',
+    interval: 'fInterval', kick: 'fKick', kickMs: 'fKickMs', fail: 'fFail', exit: 'fExit'
+  };
+
+  function cloneSensors() { return BASE_SENSORS.map(function (s) { return Object.assign({}, s); }); }
+
+  var SCENARIOS = {
+    normal: function () {
+      return { enabled: true, sensors: cloneSensors(), selected: BASE_SENSORS.map(function (s) { return s.id; }) };
+    },
+    disabled: function () {
+      return { enabled: false, sensors: cloneSensors(), selected: BASE_SENSORS.map(function (s) { return s.id; }) };
+    },
+    partial: function () {
+      var sensors = cloneSensors();
+      sensors[2].available = false;
+      sensors[2].temp = null;
+      sensors[2].reason = '温度读取失败';
+      return { enabled: true, sensors: sensors, selected: BASE_SENSORS.map(function (s) { return s.id; }) };
+    },
+    'all-down': function () {
+      var sensors = cloneSensors().map(function (s) {
+        s.available = false; s.temp = null; s.reason = '传感器不可用'; return s;
+      });
+      return { enabled: true, sensors: sensors, selected: BASE_SENSORS.map(function (s) { return s.id; }) };
+    },
+    'no-wifi': function () {
+      var sensors = cloneSensors().filter(function (s) { return s.kind !== 'wifi'; });
+      return { enabled: true, sensors: sensors, selected: sensors.map(function (s) { return s.id; }) };
+    }
+  };
+
+  var cfg = Object.assign({}, DEFAULTS);
+  var sensors = [];
+  var selected = new Set();
+  var fanActive = true;
+  var savedConfig = '';
+  var currentView = 'fan';
+  var toastTimer = null;
+
+  function safeCfg() {
+    var start = finiteOr(cfg.start, DEFAULTS.start);
+    var full = finiteOr(cfg.full, DEFAULTS.full);
+    if (full <= start) full = start + 1;
+    return {
+      enabled: cfg.enabled,
+      start: start,
+      full: full,
+      hyst: clamp(finiteOr(cfg.hyst, DEFAULTS.hyst), 0, 50),
+      startPct: clamp(finiteOr(cfg.startPct, DEFAULTS.startPct), 0, 100),
+      maxPct: clamp(finiteOr(cfg.maxPct, DEFAULTS.maxPct), 0, 100),
+      interval: clamp(finiteOr(cfg.interval, DEFAULTS.interval), 1, 300),
+      kick: clamp(finiteOr(cfg.kick, DEFAULTS.kick), 0, 100),
+      kickMs: clamp(finiteOr(cfg.kickMs, DEFAULTS.kickMs), 0, 10000),
+      fail: clamp(finiteOr(cfg.fail, DEFAULTS.fail), 0, 100),
+      exit: clamp(finiteOr(cfg.exit, DEFAULTS.exit), 0, 100)
+    };
+  }
+
+  function cfgSnapshot() {
+    return JSON.stringify({
+      enabled: cfg.enabled,
+      selected: Array.from(selected).sort(),
+      start: cfg.start, full: cfg.full, hyst: cfg.hyst,
+      startPct: cfg.startPct, maxPct: cfg.maxPct, interval: cfg.interval,
+      kick: cfg.kick, kickMs: cfg.kickMs, fail: cfg.fail, exit: cfg.exit
+    });
+  }
+
+  function isDirty() { return cfgSnapshot() !== savedConfig; }
+
+  function effective() {
+    var best = null;
+    sensors.forEach(function (s) {
+      if (!selected.has(s.id) || !s.available || s.temp == null) return;
+      if (!best || s.temp > best.temp) best = s;
+    });
+    return { temp: best ? best.temp : null, sensor: best };
+  }
+
+  function updateFanActive() {
+    var c = safeCfg();
+    var eff = effective();
+    if (!c.enabled) return;
+    if (eff.temp == null) { fanActive = true; return; }
+    if (fanActive) {
+      if (eff.temp <= c.start - c.hyst) fanActive = false;
+    } else if (eff.temp >= c.start) {
+      fanActive = true;
+    }
+  }
+
+  function pwmInfo() {
+    var c = safeCfg();
+    var eff = effective();
+    var startRaw = pctToRaw(c.startPct);
+    var maxRaw = pctToRaw(c.maxPct);
+    if (!c.enabled) {
+      return { status: 'disabled', pwmPct: null, raw: null, rpm: null, driving: null, eff: eff, failSafe: false };
+    }
+    if (eff.temp == null) {
+      var failRaw = pctToRaw(c.fail);
+      return {
+        status: 'failsafe', pwmPct: rawToPct(failRaw), raw: failRaw,
+        rpm: rpmFromRaw(failRaw), driving: null, eff: eff, failSafe: true
+      };
+    }
+    var raw;
+    if (!fanActive) raw = 0;
+    else if (eff.temp <= c.start) raw = startRaw;
+    else if (eff.temp >= c.full) raw = maxRaw;
+    else raw = Math.round(startRaw + (eff.temp - c.start) * (maxRaw - startRaw) / (c.full - c.start));
+    raw = clamp(raw, 0, 255);
+    return {
+      status: raw > 0 ? 'running' : 'standby', pwmPct: rawToPct(raw), raw: raw,
+      rpm: rpmFromRaw(raw), driving: raw > 0 ? eff.sensor : null, eff: eff, failSafe: false
+    };
+  }
+
+  function validate() {
+    var errors = {};
+    var start = cfg.start, full = cfg.full, hyst = cfg.hyst;
+    var startPct = cfg.startPct, maxPct = cfg.maxPct, interval = cfg.interval;
+    var kick = cfg.kick, kickMs = cfg.kickMs, fail = cfg.fail, exit = cfg.exit;
+    if (!Number.isFinite(start) || start < -40 || start > 200) errors.start = '起转温度需在 -40 到 200 °C 之间。';
+    if (!Number.isFinite(full) || full < -39 || full > 250) errors.full = '全速温度需在 -39 到 250 °C 之间。';
+    else if (Number.isFinite(start) && full <= start) errors.full = '全速温度必须高于起转温度。';
+    if (!Number.isFinite(hyst) || hyst < 0 || hyst > 50) errors.hyst = '停止回差需在 0 到 50 °C 之间。';
+    if (!Number.isFinite(startPct) || startPct < 1 || startPct > 100) errors.startPct = '最低运行转速需在 1% 到 100% 之间。';
+    else if (Number.isFinite(maxPct) && startPct > maxPct) errors.startPct = '最低运行转速不能高于最大输出。';
+    if (!Number.isFinite(maxPct) || maxPct < 1 || maxPct > 100) errors.maxPct = '最大输出需在 1% 到 100% 之间。';
+    if (!Number.isFinite(interval) || interval < 1 || interval > 300) errors.interval = '轮询间隔需在 1 到 300 秒之间。';
+    if (!Number.isFinite(kick) || kick < 0 || kick > 100) errors.kick = '启动助推 PWM 需在 0% 到 100% 之间。';
+    if (!Number.isFinite(kickMs) || kickMs < 0 || kickMs > 10000) errors.kickMs = '助推持续时间需在 0 到 10000 ms 之间。';
+    if (Number.isFinite(kickMs) && kickMs > 0 && Number.isFinite(kick) && kick === 0) errors.kick = '开启助推时，启动助推 PWM 不能为 0。';
+    if (!Number.isFinite(fail) || fail < 0 || fail > 100) errors.fail = '失效保护值需在 0% 到 100% 之间。';
+    if (!Number.isFinite(exit) || exit < 0 || exit > 100) errors.exit = '退出保护值需在 0% 到 100% 之间。';
+    return errors;
+  }
+
+  function setInputError(key, msg) {
+    var input = $(INPUT_IDS[key]);
+    if (!input) return;
+    var wrap = input.closest('.input-affix');
+    var field = wrap.parentElement;
+    var err = field.querySelector('.err[data-error="' + key + '"]');
+    if (msg) {
+      if (!err) {
+        err = document.createElement('span');
+        err.className = 'err';
+        err.setAttribute('data-error', key);
+        field.insertBefore(err, wrap.nextSibling);
+      }
+      err.textContent = msg;
+      wrap.classList.add('is-invalid');
+      input.setAttribute('aria-invalid', 'true');
+    } else {
+      if (err) err.remove();
+      wrap.classList.remove('is-invalid');
+      input.removeAttribute('aria-invalid');
+    }
+  }
+
+  function renderValidation() {
+    var errors = validate();
+    Object.keys(INPUT_IDS).forEach(function (key) { setInputError(key, errors[key] || ''); });
+    return errors;
+  }
+
+  /* ---------- 格式化 SVG ---------- */
+  function rangeSvg(opts) {
+    opts = opts || {};
+    var w = opts.w || 360, h = opts.h || 52;
+    var compact = !!opts.compact;
+    var c = safeCfg();
+    var dom = tempDomain(c);
+    var padL = compact ? 2 : 3, padR = compact ? 2 : 3, padT = compact ? 3 : 5, padB = compact ? 3 : 4;
+    var plotW = w - padL - padR, plotH = h - padT - padB;
+    var baseline = padT + plotH;
+    var x = function (temp) { return padL + clamp((temp - dom.min) / (dom.max - dom.min), 0, 1) * plotW; };
+    var y = function (pct) { return baseline - clamp(pct, 0, 100) / 100 * plotH; };
+    var xStart = x(c.start), xFull = x(c.full);
+    var ys = y(c.startPct), ym = y(c.maxPct);
+    var parts = [];
+    parts.push('<line class="rz-grid" x1="' + padL + '" y1="' + baseline + '" x2="' + (w - padR) + '" y2="' + baseline + '"/>');
+    if (!compact) {
+      [c.start, c.full].forEach(function (t) {
+        parts.push('<line class="rz-grid" x1="' + x(t).toFixed(1) + '" y1="' + padT + '" x2="' + x(t).toFixed(1) + '" y2="' + baseline + '"/>');
+      });
+    }
+    parts.push('<path class="rz-line-muted" d="M' + padL + ',' + baseline + 'H' + xStart.toFixed(1) + '"/>');
+    parts.push('<path class="rz-line" d="M' + xStart.toFixed(1) + ',' + baseline + 'V' + ys.toFixed(1) + 'L' + xFull.toFixed(1) + ',' + ym.toFixed(1) + 'H' + (w - padR) + '"/>');
+    var info = pwmInfo();
+    if (c.enabled && info.eff.temp != null) {
+      var mx = clamp(x(info.eff.temp), padL + 4, w - padR - 4);
+      var my = clamp(y(info.pwmPct == null ? 0 : info.pwmPct), padT, baseline);
+      parts.push('<circle class="rz-marker" cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="' + (compact ? 3 : 4.5) + '"/>');
+    }
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="xMidYMid meet" aria-hidden="true">' + parts.join('') + '</svg>';
+  }
+
+  function curveSvg() {
+    var w = 600, h = 128;
+    var padL = 8, padR = 8, padT = 8, padB = 8;
+    var plotW = w - padL - padR, plotH = h - padT - padB;
+    var baseline = padT + plotH;
+    var c = safeCfg();
+    var dom = tempDomain(c);
+    var x = function (temp) { return padL + clamp((temp - dom.min) / (dom.max - dom.min), 0, 1) * plotW; };
+    var y = function (pct) { return baseline - clamp(pct, 0, 100) / 100 * plotH; };
+    var parts = [];
+    [0, 25, 50, 75, 100].forEach(function (v) {
+      var yy = y(v).toFixed(1);
+      parts.push('<line class="rz-grid" x1="' + padL + '" y1="' + yy + '" x2="' + (w - padR) + '" y2="' + yy + '"/>');
+    });
+    [c.start, c.full].forEach(function (t) {
+      var xx = x(t).toFixed(1);
+      parts.push('<line class="rz-grid" x1="' + xx + '" y1="' + padT + '" x2="' + xx + '" y2="' + baseline + '"/>');
+    });
+    var xStart = x(c.start), xFull = x(c.full);
+    var ys = y(c.startPct), ym = y(c.maxPct);
+    parts.push('<line class="rz-grid" x1="' + padL + '" y1="' + baseline + '" x2="' + (w - padR) + '" y2="' + baseline + '"/>');
+    parts.push('<path class="rz-line-muted" d="M' + padL + ',' + baseline + 'H' + xStart.toFixed(1) + '"/>');
+    parts.push('<path class="rz-line" d="M' + xStart.toFixed(1) + ',' + baseline + 'V' + ys.toFixed(1) + 'L' + xFull.toFixed(1) + ',' + ym.toFixed(1) + 'H' + (w - padR) + '"/>');
+    var info = pwmInfo();
+    if (c.enabled && info.eff.temp != null) {
+      var mx = clamp(x(info.eff.temp), padL + 8, w - padR - 8);
+      var my = clamp(y(info.pwmPct == null ? 0 : info.pwmPct), padT, baseline);
+      parts.push('<circle class="rz-marker" cx="' + mx.toFixed(1) + '" cy="' + my.toFixed(1) + '" r="4.5"/>');
+    }
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="控制曲线：' + fmtDeg(c.start) + ' 摄氏度起转 ' + Math.round(c.startPct) + '%，' + fmtDeg(c.full) + ' 摄氏度全速 ' + Math.round(c.maxPct) + '%">' + parts.join('') + '</svg>';
+  }
+
+  function trendSvg() {
+    var c = safeCfg();
+    var info = pwmInfo();
+    var w = 540, h = 170, padL = 2, padR = 2, padT = 8, padB = 8;
+    var plotW = w - padL - padR, plotH = h - padT - padB;
+    var y = function (v) { return padT + (100 - clamp(v, 0, 100)) / 100 * plotH; };
+    var parts = [];
+    [0, 25, 50, 75, 100].forEach(function (v) {
+      var yy = y(v).toFixed(1);
+      parts.push('<line class="chart-grid" x1="' + padL + '" y1="' + yy + '" x2="' + (w - padR) + '" y2="' + yy + '"/>');
+    });
+    [0, 0.5, 1].forEach(function (r) {
+      var xx = (padL + r * plotW).toFixed(1);
+      parts.push('<line class="chart-grid" x1="' + xx + '" y1="' + padT + '" x2="' + xx + '" y2="' + (padT + plotH) + '"/>');
+    });
+
+    var n = 25;
+    var hasTemp = c.enabled && info.eff.temp != null;
+    var base = hasTemp ? info.eff.temp : null;
+    var pwmPts = [], tempPts = [];
+    for (var i = 0; i < n; i++) {
+      var xx = padL + (i / (n - 1)) * plotW;
+      if (hasTemp) {
+        var tv = base + Math.sin(i * 0.56 + 0.7) * 1.15 + Math.cos(i * 0.24) * 0.45;
+        var tp;
+        if (tv < c.start) tp = 0;
+        else if (tv >= c.full) tp = c.maxPct;
+        else tp = c.startPct + (tv - c.start) / (c.full - c.start) * (c.maxPct - c.startPct);
+        pwmPts.push([xx, y(tp)]);
+        tempPts.push([xx, y(tv)]);
+      } else {
+        pwmPts.push([xx, y(c.fail)]);
+      }
+    }
+    function pathFrom(points) {
+      return points.map(function (p, idx) { return (idx ? 'L' : 'M') + p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+    }
+    parts.push('<path class="chart-path-pwm" d="' + pathFrom(pwmPts) + '"/>');
+    if (hasTemp) parts.push('<path class="chart-path-temp" d="' + pathFrom(tempPts) + '"/>');
+    var lastP = pwmPts[pwmPts.length - 1];
+    parts.push('<circle class="chart-dot-pwm" cx="' + lastP[0].toFixed(1) + '" cy="' + lastP[1].toFixed(1) + '" r="2.8"/>');
+    if (hasTemp) {
+      var lastT = tempPts[tempPts.length - 1];
+      parts.push('<circle class="chart-dot-temp" cx="' + lastT[0].toFixed(1) + '" cy="' + lastT[1].toFixed(1) + '" r="3.2"/>');
+    }
+    var label = hasTemp
+      ? '最近两分钟示意曲线：当前温度 ' + fmt1(base) + ' 摄氏度，PWM ' + info.pwmPct + '%。'
+      : '最近两分钟示意曲线：温度来源不可用，PWM 保持在 ' + c.fail + '%。';
+    return '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="xMidYMid meet" role="img" aria-label="' + label + '">' + parts.join('') + '</svg>';
+  }
+
+  /* ---------- 渲染 ---------- */
+  function renderHeader() {
+    var c = safeCfg();
+    $('enableSwitch').checked = c.enabled;
+    $('enableLabel').textContent = c.enabled ? '自动温控已启用' : '自动温控已停用';
+  }
+
+  function renderNotice() {
+    var notice = $('stateNotice');
+    var text = $('stateNoticeText');
+    var use = $('stateNoticeIcon');
+    var c = safeCfg();
+    var info = pwmInfo();
+    var missing = sensors.filter(function (s) { return selected.has(s.id) && !s.available; });
+    var unselectedAvailable = sensors.filter(function (s) { return !selected.has(s.id) && s.available; });
+    var kind = '';
+    var html = '';
+    if (!c.enabled) {
+      kind = 'info';
+      html = '<strong>自动温控已停用。</strong> 风扇当前由内核散热策略或默认 PWM 状态控制；保存并启用后才会应用温控依据。';
+    } else if (info.failSafe) {
+      kind = 'err';
+      html = '<strong>全部已选温度来源不可用。</strong> 已按保护值 ' + Math.round(c.fail) + '% 运行，避免风扇停转；请检查传感器连接或连接状态，或取消勾选失效来源。';
+      if (unselectedAvailable.length) html += ' 另有 ' + unselectedAvailable.length + ' 个未勾选的可用来源。';
+    } else if (missing.length) {
+      kind = 'warn';
+      var ok = sensors.filter(function (s) { return selected.has(s.id) && s.available; }).length;
+      html = '<strong>' + missing.length + ' 个已选温度来源当前不可用。</strong> 已从控制中排除，仍按其余 ' + ok + ' 个有效来源中的最高温调速。';
+    }
+    if (!kind) { notice.hidden = true; return; }
+    notice.hidden = false;
+    notice.className = 'notice' + (kind === 'info' ? '' : ' ' + kind);
+    use.setAttribute('href', kind === 'err' || kind === 'warn' ? '#i-warn' : '#i-info');
+    text.innerHTML = html;
+  }
+
+  function renderHero() {
+    var c = safeCfg();
+    var info = pwmInfo();
+    var eff = info.eff;
+    var dot = $('heroDot'), state = $('heroState'), sub = $('heroStateSub');
+    var temp = $('heroTemp'), unit = $('heroUnit'), driver = $('heroDriver');
+    var pwmMetric = $('metricPwm'), pwmNum = $('heroPwm'), pwmBar = $('heroPwmBar'), pwmRaw = $('heroPwmRaw');
+    var rpmNum = $('heroRpm'), rpmRaw = $('heroRpmRaw');
+
+    dot.className = 'dot';
+    driver.className = 'hero-driver';
+    temp.className = 'hero-temp';
+    pwmMetric.className = 'metric';
+
+    if (info.status === 'disabled') {
+      state.textContent = '已停用';
+      sub.textContent = '温控未启用';
+      temp.textContent = '—';
+      unit.textContent = '';
+      driver.textContent = '启用后按所选温度来源调速';
+      pwmNum.textContent = '—';
+      pwmBar.style.width = '0%';
+      pwmRaw.textContent = '服务未运行 · 由内核或默认状态控制';
+      rpmNum.textContent = '—';
+      rpmRaw.textContent = '无转速数据';
+    } else if (info.failSafe) {
+      dot.className = 'dot warn';
+      state.textContent = '保护中';
+      sub.textContent = '按保护值运行';
+      temp.textContent = '—';
+      unit.textContent = '';
+      driver.textContent = '没有可用的已选温度来源';
+      driver.className = 'hero-driver is-err';
+      pwmNum.textContent = String(info.pwmPct);
+      pwmBar.style.width = info.pwmPct + '%';
+      pwmMetric.classList.add('is-failsafe');
+      pwmRaw.textContent = '保护 PWM ' + info.raw + ' / 255';
+      rpmNum.textContent = fmtRpm(info.rpm);
+      rpmRaw.textContent = 'fan1_input · 示意值';
+    } else if (info.status === 'standby') {
+      dot.className = 'dot';
+      state.textContent = '待机';
+      sub.textContent = '低于起转温度';
+      temp.textContent = fmt1(eff.temp);
+      unit.textContent = '°C';
+      driver.innerHTML = '最高来源 <b></b>';
+      driver.querySelector('b').textContent = eff.sensor.name;
+      pwmNum.textContent = '0';
+      pwmBar.style.width = '0%';
+      pwmRaw.textContent = 'PWM 0 / 255 · 回差 ' + fmtDeg(c.hyst) + ' °C';
+      pwmMetric.classList.add('is-zero');
+      rpmNum.textContent = '0';
+      rpmRaw.textContent = '风扇停止';
+    } else {
+      dot.className = 'dot ok';
+      state.textContent = '运行中';
+      sub.textContent = '所选来源最高温';
+      temp.textContent = fmt1(eff.temp);
+      unit.textContent = '°C';
+      driver.innerHTML = '当前由 <b></b> 驱动';
+      driver.querySelector('b').textContent = eff.sensor.name;
+      pwmNum.textContent = String(info.pwmPct);
+      pwmBar.style.width = info.pwmPct + '%';
+      pwmRaw.textContent = 'PWM ' + info.raw + ' / 255';
+      rpmNum.textContent = fmtRpm(info.rpm);
+      rpmRaw.textContent = 'fan1_input · 示意值';
+    }
+
+    $('heroRange').textContent = fmtDeg(c.start) + '–' + fmtDeg(c.full) + ' °C';
+    $('legendStart').textContent = fmtDeg(c.start) + ' °C 起转';
+    $('legendFull').textContent = fmtDeg(c.full) + ' °C 全速';
+    var visual = $('heroRangeVisual');
+    visual.innerHTML = rangeSvg({ w: 360, h: 54 });
+    visual.setAttribute('aria-label', c.enabled && eff.temp != null
+      ? '温控区间 ' + fmtDeg(c.start) + ' 到 ' + fmtDeg(c.full) + ' 摄氏度，当前 ' + fmt1(eff.temp) + ' 摄氏度'
+      : '温控区间 ' + fmtDeg(c.start) + ' 到 ' + fmtDeg(c.full) + ' 摄氏度');
+
+    var dom = tempDomain(c);
+    var markerNote = (c.enabled && eff.temp != null)
+      ? '<span class="key"><i></i>当前 ' + fmt1(eff.temp) + ' °C · ' + info.pwmPct + '%</span>'
+      : '';
+    $('curveVisual').innerHTML = curveSvg() +
+      '<div class="curve-legend">' +
+      '<span class="key"><i></i>' + fmtDeg(c.start) + ' °C 起转 · ' + Math.round(c.startPct) + '%</span>' +
+      '<span class="key">' + fmtDeg(c.full) + ' °C 全速 · ' + Math.round(c.maxPct) + '%</span>' +
+      markerNote +
+      '<span class="right">显示区间 ' + fmtDeg(dom.min) + '–' + fmtDeg(dom.max) + ' °C</span>' +
+      '</div>';
+    $('helpStartPct').textContent = '对应 PWM ' + pctToRaw(c.startPct) + ' / 255';
+    $('helpMaxPct').textContent = '对应 PWM ' + pctToRaw(c.maxPct) + ' / 255';
+  }
+
+  function sensorRowHtml(s, info) {
+    var c = safeCfg();
+    var isSelected = selected.has(s.id);
+    var isDriving = c.enabled && info.driving && info.driving.id === s.id;
+    var classes = 'sensor-row' + (isSelected ? ' is-selected' : '') + (isDriving ? ' is-driving' : '') + (!s.available ? ' is-unavailable' : '');
+    var flag = '';
+    if (!s.available) flag = '<span class="chip warn">不可用</span>';
+    else if (isDriving) flag = '<span class="chip accent">当前驱动</span>';
+    var detail = s.detail + (!s.available && s.reason ? ' · ' + s.reason : '');
+    var group = GROUPS.filter(function (g) { return g.kind === s.kind; })[0] || GROUPS[0];
+    return '<label class="' + classes + '">' +
+      '<input type="checkbox" data-source="' + s.id + '"' + (isSelected ? ' checked' : '') + '>' +
+      '<span class="checkbox" aria-hidden="true"><svg class="i"><use href="#i-check"/></svg></span>' +
+      '<span class="sensor-icon" aria-hidden="true"><svg class="i i-sm"><use href="' + group.icon + '"/></svg></span>' +
+      '<span class="sensor-main"><span class="sensor-name">' + s.name + '</span><span class="sensor-detail">' + detail + '</span></span>' +
+      '<span class="sensor-reading' + (s.available ? '' : ' is-missing') + '"><b>' + (s.available ? fmt1(s.temp) : '—') + '</b>' + (s.available ? '<small>°C</small>' : '') + '</span>' +
+      '<span class="sensor-flag">' + flag + '</span>' +
+      '</label>';
+  }
+
+  function renderSources() {
+    var info = pwmInfo();
+    var html = '';
+    GROUPS.forEach(function (g) {
+      var list = sensors.filter(function (s) { return s.kind === g.kind; });
+      html += '<div class="sensor-group">' +
+        '<div class="source-group-head"><svg class="i i-sm" aria-hidden="true"><use href="' + g.icon + '"/></svg><span>' + g.label + '</span>' +
+        '<span class="count">' + (list.length ? list.length + ' 路' : '未发现') + '</span></div>';
+      if (!list.length) {
+        html += '<div class="sensor-empty"><svg class="i i-sm" aria-hidden="true"><use href="#i-info"/></svg><div><b>未发现 Wi‑Fi 温度传感器</b>当前网卡驱动没有提供可读取的 hwmon / thermal 温度接口；这项限制无法通过软件补读，该来源不会参与风扇调速。</div></div>';
+      } else {
+        html += '<div class="sensor-list">' + list.map(function (s) { return sensorRowHtml(s, info); }).join('') + '</div>';
+      }
+      html += '</div>';
+    });
+    $('sourceGroups').innerHTML = html;
+
+    var c = safeCfg();
+    var selectedList = sensors.filter(function (s) { return selected.has(s.id); });
+    var valid = selectedList.filter(function (s) { return s.available; });
+    var summary = $('sourceSummary');
+    if (!c.enabled) {
+      summary.innerHTML = '已选 <b>' + selectedList.length + '</b> 个来源 · 服务已停用';
+    } else if (info.failSafe) {
+      summary.innerHTML = '已选 <b>' + selectedList.length + '</b> 个来源 · <b>0</b> 个可用';
+    } else {
+      summary.innerHTML = '已选 <b>' + selectedList.length + '</b> 个来源 · 有效温度 <b>' + fmt1(info.eff.temp) + ' °C</b>';
+    }
+    $('sourceHint').textContent = (c.enabled && selectedList.length > valid.length)
+      ? '失效来源可取消勾选'
+      : '取消勾选不会删除来源配置';
+  }
+
+  function renderTrend() {
+    var c = safeCfg();
+    var info = pwmInfo();
+    var wrap = $('trendWrap');
+    if (!c.enabled) {
+      wrap.innerHTML = '<div class="chart-empty">自动温控已停用<br>启用后显示温度与 PWM 曲线</div>';
+      $('trendNote').textContent = '服务未运行';
+      return;
+    }
+    wrap.innerHTML = '<div class="trend-layout">' +
+      '<div class="trend-y" aria-hidden="true"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>' +
+      '<div class="trend-svg">' + trendSvg() + '</div>' +
+      '</div>';
+    $('trendNote').textContent = info.failSafe
+      ? '来源不可用 · PWM 保持保护值'
+      : '温度与 PWM 共用 0–100 刻度';
+  }
+
+  function renderSavebar() {
+    var dirty = isDirty();
+    $('dirtyDot').className = 'dot ' + (dirty ? 'accent' : 'ok');
+    $('dirtyText').textContent = dirty ? '有未保存的更改' : '所有更改已保存';
+    $('saveState').className = 'save-state' + (dirty ? ' dirty' : '');
+    $('discardBtn').disabled = !dirty;
+  }
+
+  function dashSensorHtml(s, info, c) {
+    var isSel = selected.has(s.id);
+    var isDrv = c.enabled && info.driving && info.driving.id === s.id;
+    var dotCls = !s.available ? 'dot warn' : (isDrv ? 'dot accent' : (isSel ? 'dot ok' : 'dot'));
+    var sub = !s.available ? '不可用' : (isDrv ? '当前驱动' : (isSel ? '已选' : '未参与'));
+    return '<div class="dash-sensor' + (s.available ? '' : ' is-unavailable') + '">' +
+      '<div class="dash-sensor-top"><span class="' + dotCls + '"></span><span class="dash-sensor-name">' + s.name + '</span></div>' +
+      '<div class="dash-sensor-val"><b>' + (s.available ? fmt1(s.temp) : '—') + '</b>' + (s.available ? '<span>°C</span>' : '') + '</div>' +
+      '<div class="dash-sensor-sub' + (isDrv ? ' is-driver' : '') + '">' + sub + '</div>' +
+      '</div>';
+  }
+
+  function renderDashboard() {
+    var c = safeCfg();
+    var info = pwmInfo();
+    var eff = info.eff;
+    var body = $('dashFanBody');
+    var sourceCount = sensors.length;
+    $('dashSourceCount').textContent = sourceCount + ' 路';
+
+    var missing = sensors.filter(function (s) { return selected.has(s.id) && !s.available; });
+    var html = '';
+
+    if (!c.enabled) {
+      html += '<div class="dash-meta"><span class="dot"></span><span>已停用</span><span>·</span><span>自动温控未启用</span></div>' +
+        '<div class="dash-empty"><svg class="i i-lg" aria-hidden="true"><use href="#i-info"/></svg><div><b>风扇由内核散热策略或默认 PWM 控制</b>启用自动温控后，这里会显示有效温度、PWM 与转速。</div></div>';
+      body.innerHTML = html;
+      return;
+    }
+
+    var statusDot = info.failSafe ? 'warn' : (info.status === 'standby' ? '' : 'ok');
+    var statusText = info.failSafe ? '保护中 · 全速' : (info.status === 'standby' ? '待机' : '运行中');
+    html += '<div class="dash-meta">' +
+      '<span class="dot ' + statusDot + '"></span><span>' + statusText + '</span>' +
+      (info.failSafe ? '<span>·</span><span>已选温度来源全部不可用，按保护值运行</span>' :
+        (missing.length ? '<span>·</span><span>' + missing.length + ' 个已选来源不可用</span>' : '<span>·</span><span>按所选来源最高温调速</span>')) +
+      '</div>';
+
+    html += '<div class="dash-grid">';
+    /* 风扇 */
+    html += '<div>' +
+      '<div class="dash-block-k"><svg class="i i-sm" aria-hidden="true"><use href="#i-fan"/></svg>风扇</div>' +
+      '<div class="dash-fan-status' + (info.failSafe ? ' warn' : '') + '">' + (info.failSafe ? '保护输出' : (info.status === 'standby' ? '已待机' : '运行中')) + '</div>' +
+      '<div class="dash-pwm"><b>' + (info.pwmPct == null ? '—' : info.pwmPct) + '</b><span>% PWM</span></div>' +
+      '<div class="dash-rpm">' + fmtRpm(info.rpm) + ' RPM' + (info.raw != null ? ' · ' + info.raw + '/255' : '') + '</div>' +
+      '</div>';
+    /* 有效温度 */
+    html += '<div>' +
+      '<div class="dash-block-k"><svg class="i i-sm" aria-hidden="true"><use href="#i-cpu"/></svg>有效温度</div>' +
+      '<div class="dash-temp"><b>' + (eff.temp == null ? '—' : fmt1(eff.temp)) + '</b>' + (eff.temp == null ? '' : '<span>°C</span>') + '</div>' +
+      '<div class="dash-driver">' + (eff.sensor ? '驱动来源 <b>' + eff.sensor.name + '</b>' : '无可用来源') + '</div>' +
+      '<div class="dash-ramp" aria-hidden="true">' + rangeSvg({ w: 220, h: 24, compact: true }) + '</div>' +
+      '</div>';
+    /* 传感器 */
+    html += '<div class="dash-sensors-wrap">' +
+      '<div class="dash-block-k"><svg class="i i-sm" aria-hidden="true"><use href="#i-modem"/></svg>温度来源</div>' +
+      '<div class="dash-sensors" style="--dash-cols:' + Math.max(1, Math.min(4, Math.max(1, sensors.length))) + '">' +
+      sensors.slice(0, 4).map(function (s) { return dashSensorHtml(s, info, c); }).join('') +
+      '</div></div>';
+    html += '</div>';
+
+    var footRight = '';
+    if (info.failSafe) footRight = '<span class="chip warn">保护全速</span>';
+    else if (missing.length) footRight = '<span class="chip warn">' + missing.length + ' 个来源不可用</span>';
+    html += '<div class="dash-foot">' +
+      '<span>曲线 ' + fmtDeg(c.start) + '–' + fmtDeg(c.full) + ' °C</span><span>·</span>' +
+      '<span>每 ' + Math.round(c.interval) + ' 秒采样</span>' +
+      '<span class="right">' + footRight + '</span>' +
+      '</div>';
+    body.innerHTML = html;
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderNotice();
+    renderHero();
+    renderSources();
+    renderTrend();
+    renderValidation();
+    renderSavebar();
+    renderDashboard();
+  }
+
+  function syncInputs() {
+    Object.keys(INPUT_IDS).forEach(function (key) {
+      var el = $(INPUT_IDS[key]);
+      if (!el) return;
+      el.value = Number.isFinite(cfg[key]) ? String(cfg[key]) : '';
+    });
+  }
+
+  function showToast(message, kind) {
+    var toast = $('toast');
+    toast.className = 'toast' + (kind === 'warn' ? ' warn' : '') + ' show';
+    toast.innerHTML = '<svg class="i i-sm" aria-hidden="true"><use href="' + (kind === 'warn' ? '#i-warn' : '#i-check') + '"/></svg><span></span>';
+    toast.querySelector('span').textContent = message;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2800);
+  }
+
+  function loadScenario(name) {
+    var sc = (SCENARIOS[name] || SCENARIOS.normal)();
+    sensors = sc.sensors;
+    selected = new Set(sc.selected);
+    cfg = Object.assign({}, DEFAULTS, { enabled: sc.enabled });
+    fanActive = false;
+    var eff = effective();
+    if (eff.temp == null) fanActive = true;
+    else if (eff.temp >= safeCfg().start) fanActive = true;
+    syncInputs();
+    savedConfig = cfgSnapshot();
+    $('scenario').value = name;
+    renderAll();
+  }
+
+  function restoreSaved() {
+    var saved;
+    try { saved = JSON.parse(savedConfig); } catch (e) { return; }
+    cfg.enabled = saved.enabled;
+    cfg.start = saved.start; cfg.full = saved.full; cfg.hyst = saved.hyst;
+    cfg.startPct = saved.startPct; cfg.maxPct = saved.maxPct; cfg.interval = saved.interval;
+    cfg.kick = saved.kick; cfg.kickMs = saved.kickMs; cfg.fail = saved.fail; cfg.exit = saved.exit;
+    selected = new Set(saved.selected);
+    fanActive = false;
+    var eff = effective();
+    if (!cfg.enabled) fanActive = false;
+    else if (eff.temp == null) fanActive = true;
+    else if (eff.temp >= safeCfg().start) fanActive = true;
+    syncInputs();
+    renderAll();
+  }
+
+  function updateFromInputs() {
+    updateFanActive();
+    renderNotice();
+    renderHero();
+    renderSources();
+    renderTrend();
+    renderValidation();
+    renderSavebar();
+    renderDashboard();
+  }
+
+  function setView(view) {
+    currentView = view;
+    $('view-fan').hidden = view !== 'fan';
+    $('view-dash').hidden = view !== 'dash';
+    Array.prototype.forEach.call(document.querySelectorAll('[data-view]'), function (btn) {
+      btn.setAttribute('aria-selected', btn.getAttribute('data-view') === view ? 'true' : 'false');
+    });
+    $('crumb').innerHTML = view === 'fan'
+      ? '<span>系统</span><span class="sep">/</span><strong>风扇控制</strong>'
+      : '<span>概览</span><span class="sep">/</span><strong>仪表盘</strong>';
+    if (view === 'dash') renderDashboard();
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }
+
+  /* ---------- 事件 ---------- */
+  document.querySelectorAll('[data-view]').forEach(function (btn) {
+    btn.addEventListener('click', function () { setView(btn.getAttribute('data-view')); });
+    btn.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      var order = ['fan', 'dash'];
+      var idx = order.indexOf(btn.getAttribute('data-view'));
+      var next = order[(idx + (e.key === 'ArrowRight' ? 1 : order.length - 1)) % order.length];
+      var target = document.querySelector('[data-view="' + next + '"]');
+      if (target) { target.focus(); setView(next); }
+    });
+  });
+
+  $('scenario').addEventListener('change', function () { loadScenario(this.value); });
+
+  $('themeBtn').addEventListener('click', function () {
+    var dark = document.documentElement.getAttribute('data-darkmode') === 'true';
+    document.documentElement.setAttribute('data-darkmode', dark ? 'false' : 'true');
+    this.setAttribute('aria-pressed', dark ? 'false' : 'true');
+    $('themeLabel').textContent = dark ? '切换深色' : '切换浅色';
+  });
+
+  $('enableSwitch').addEventListener('change', function () {
+    cfg.enabled = this.checked;
+    var eff = effective();
+    if (!cfg.enabled) fanActive = false;
+    else if (eff.temp == null) fanActive = true;
+    else fanActive = eff.temp >= safeCfg().start;
+    renderAll();
+  });
+
+  $('sourceGroups').addEventListener('change', function (e) {
+    var cb = e.target.closest('input[type="checkbox"][data-source]');
+    if (!cb) return;
+    var id = cb.getAttribute('data-source');
+    if (!cb.checked && selected.size <= 1 && selected.has(id)) {
+      cb.checked = true;
+      showToast('至少保留一个温度来源参与温控', 'warn');
+      return;
+    }
+    if (cb.checked) selected.add(id); else selected.delete(id);
+    updateFanActive();
+    updateFromInputs();
+  });
+
+  Object.keys(INPUT_IDS).forEach(function (key) {
+    var el = $(INPUT_IDS[key]);
+    if (!el) return;
+    el.addEventListener('input', function () {
+      cfg[key] = this.value.trim() === '' ? NaN : Number(this.value);
+      updateFromInputs();
+    });
+  });
+
+  $('discardBtn').addEventListener('click', function () {
+    restoreSaved();
+    showToast('已放弃未保存的更改');
+  });
+
+  $('saveBtn').addEventListener('click', function () {
+    var errors = renderValidation();
+    var keys = Object.keys(errors);
+    if (keys.length) {
+      var first = $(INPUT_IDS[keys[0]]);
+      if (first) first.focus();
+      showToast('请先修正输入错误，再保存', 'warn');
+      return;
+    }
+    if (!isDirty()) {
+      showToast('没有需要保存的更改');
+      return;
+    }
+    savedConfig = cfgSnapshot();
+    renderSavebar();
+    showToast('已保存并应用（草稿示意）');
+  });
+
+  $('dashFanLink').addEventListener('click', function (e) {
+    e.preventDefault();
+    setView('fan');
+    $('saveBar').scrollIntoView({ block: 'nearest' });
+  });
+
+  /* ---------- 启动 ---------- */
+  loadScenario('normal');
+  setView('fan');
+})();
+</script>
+</body>
+</html>

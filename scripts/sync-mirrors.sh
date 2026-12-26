@@ -16,9 +16,12 @@
 #   - bandix 两仓暂无适配，取 main（纯镜像）
 #   - mosdns-luci 取受控 fork 的 quartz 分支（整套改名适配：核心 mosdns→mosdns-quartz、
 #     二进制/init 同步避让，与基座原版 mosdns 并存零冲突；见 docs/FORKS.md 与坑位 #45）
-#   - fancontrol 上游直取（JiaY-shi，无适配需求）：一仓两包（fancontrol 守护进程 +
-#     luci-app-fancontrol 配置页），锁 tag v2.2.0——与 vendor 镜像内同名包同作者线的
-#     演进版；设备侧调速参数走 devices/ 的 uci-defaults，不动包本身（FORKS.md 有登记）
+#   - fancontrol 已进入 QuartzWrt 受控适配（多温度源 + rpcd + Vue 页面 + 仪表盘状态）：
+#     本地镜像在 utils/fancontrol/（wp-fancontrol 分支），待推送到 quartzwrt/fancontrol
+#     的 quartz 分支并打 v2.3.0-quartz1 tag 后，把下面注释行改成 fork/quartz/tag 再启用；
+#     同时移除 patches/fancontrol/001-menu.patch（菜单归组已并入 fork 的 Makefile）。
+#     当前暂时移出自动同步，避免上游 v2.2.0 整仓镜像覆盖本地适配。
+#     "fancontrol|https://github.com/quartzwrt/fancontrol.git|quartz|.|utils/fancontrol|"
 #   - lucky/luci-app-lucky 上游直取（gdy666，一仓两包）；发布锁定以 docs/FORKS.md
 #     记录的 commit 为准，跑本脚本会取 main 最新，review diff 后再更新台账
 #   - op-packages（KWRT 源集合，~335MB）不纳入全量 clone；新收录包按目录镜像
@@ -35,7 +38,7 @@ ENTRIES=(
   "luci-app-bandix|https://github.com/quartzwrt/luci-app-bandix.git|main|.|net/luci-app-bandix|"
   "qmodem|https://github.com/quartzwrt/QModem.git|quartz|.|qmodem|"
   "mosdns-luci|https://github.com/quartzwrt/luci-app-mosdns.git|quartz|.|net/mosdns-luci|"
-  "fancontrol|https://github.com/JiaY-shi/fancontrol.git|v2.2.0|.|utils/fancontrol|"
+  # "fancontrol|https://github.com/quartzwrt/fancontrol.git|quartz|.|utils/fancontrol|"
   # lucky/luci-app-lucky 暂缓自动同步（2026-12-05 评估）：上游 main 已到 core v3.5.0 且
   # core Makefile 改 PKG_HASH:=skip（违反本仓哈希锁定纪律）+ luci-app-lucky 菜单补丁断
   # （001-menu.patch hunk FAILED）。镜像冻结在 FORKS.md 锁定 69305fe（core 2.27.2-r3），

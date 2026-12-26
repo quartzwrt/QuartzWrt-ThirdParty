@@ -80,6 +80,7 @@ config fancontrol 'settings'
 	option enabled '0'
 	option thermal_file 'auto'
 	option thermal_zone 'auto'
+	list temp_sources 'cpu'
 	option fan_file 'auto'
 	option fan_hwmon 'auto'
 	option enable_file 'auto'
@@ -99,6 +100,39 @@ config fancontrol 'settings'
 
 `thermal_file` 通常以毫摄氏度为单位，因此 `temp_div` 默认为 `1000`。如果传感器
 直接报告摄氏度，请将其设为 `1`。
+
+## 多温度源（QuartzWrt 扩展）
+
+QuartzWrt 的 2.3 版本在保持 2.2 兼容行为的同时，支持从 CPU/SoC、Wi‑Fi 模组和 5G
+模组读取温度，并按**已选来源中的最高有效温度**调速：
+
+```uci
+	list temp_sources 'cpu'
+	list temp_sources 'wifi:mt7915_phy0'
+	list temp_sources 'modem:modem1'
+```
+
+- 未配置 `temp_sources` 时等价于只选 `cpu`，旧配置行为不变。
+- `cpu`：沿用上文的 CPU/SoC 自动发现与 `thermal_file` 覆盖。
+- `wifi:<id>`：读取驱动通过 hwmon 暴露的 `tempN_input`。MT76 默认提供；ath11k/ath12k
+  需在构建配置中打开 `CONFIG_ATH11K_THERMAL` / `CONFIG_ATH12K_THERMAL`。Realtek、AIC8800、
+  Broadcom 等不一定暴露温度接口；没有接口的网卡在页面中显示“不可用”，不会伪造读数。
+  稳定键由 hwmon 名称生成（例如 `wifi:mt7915_phy0`），hwmon 序号变化后仍可重新解析。
+  共享驱动 `mt7915e` 会把 MT7915 和 MT7916 的 hwmon 都命名为 `mt7915_phyN`，因此页面
+  会按 PCI ID 识别实际芯片并显示为 `MT7916 · phyN` / `MT7915 · phyN`，同时保留基于
+  hwmon 的内部来源 ID 以兼容已保存配置。
+- `modem:<section>`：通过 `/usr/libexec/fancontrol-modem-temp` 调用 qmodem 的
+  `base_info`（10 秒缓存），不直读 qmodem 内部缓存文件、不直接访问 AT 口；0、空值或
+  非数值视为无效。读取有超时与 10 秒刷新间隔，失败时在 30 秒内可继续使用上次有效值
+  并标记为缓存读数。
+- 多个来源中被选中的有效项取最高温；部分来源失效时继续使用其余有效来源；全部已选
+  来源失效时写入 `fail_safe_speed`。启动助推、退出 PWM、回差与内核 thermal 协调行为
+  保持不变。
+- 运行态写入 `/var/run/fancontrol.status.json`（供 LuCI 页面、quartz-daemon 与 app-api
+  读取）；`/var/run/fancontrol.status` 继续保留兼容字段。`fancontrol -p` 以 JSON 输出
+  探测到的全部温度来源（只读，不操作 PWM）。
+- `luci-app-fancontrol` 通过 rpcd 对象 `fancontrol` 的 `status` / `save` 方法读写配置；
+  保存会校验、写 UCI 并重启服务，启动失败时恢复原配置并写入保护 PWM。
 
 ## 添加为 OpenWrt feed
 

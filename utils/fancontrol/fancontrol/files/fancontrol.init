@@ -16,6 +16,10 @@ append_option() {
 	[ -n "$value" ] && procd_append_param command "$argument" "$value"
 }
 
+append_temp_source() {
+	procd_append_param command -S "$1"
+}
+
 start_service() {
 	local enabled
 	local debug
@@ -28,6 +32,7 @@ start_service() {
 	procd_set_param command "$PROG"
 	append_option thermal_file -T
 	append_option thermal_zone -Z
+	config_list_foreach settings temp_sources append_temp_source
 	append_option fan_file -F
 	append_option fan_hwmon -N
 	append_option enable_file -E

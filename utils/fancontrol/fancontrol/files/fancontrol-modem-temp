@@ -1,0 +1,69 @@
+#!/bin/sh
+#
+# Read a 5G modem temperature through qmodem's cached base_info method.
+#
+# Usage:
+#   fancontrol-modem-temp --list          list enabled qmodem modem sections
+#   fancontrol-modem-temp <section>       print temperature in degrees Celsius
+#
+# A missing/invalid qmodem, ubus, jq or temperature value is a non-zero exit;
+# the fan controller treats that source as unavailable. The helper never reads
+# qmodem's private cache files and never touches the modem directly.
+
+LANG=C
+LC_ALL=C
+export LANG LC_ALL
+
+valid_section() {
+	case "${1:-}" in
+		''|*[!A-Za-z0-9_]*) return 1 ;;
+	esac
+	[ "${#1}" -le 32 ]
+}
+
+list_sections() {
+	command -v uci >/dev/null 2>&1 || return 0
+	uci -q show qmodem 2>/dev/null |
+		sed -n 's/^qmodem\.\([A-Za-z0-9_]*\)=modem-device$/\1/p' |
+		while IFS= read -r section; do
+			valid_section "$section" || continue
+			state=$(uci -q get "qmodem.$section.state" 2>/dev/null || true)
+			[ "$state" = "disabled" ] && continue
+			printf '%s\n' "$section"
+		done
+}
+
+if [ "${1:-}" = "--list" ]; then
+	list_sections
+	exit 0
+fi
+
+section="${1:-}"
+valid_section "$section" || exit 2
+
+command -v ubus >/dev/null 2>&1 || exit 3
+command -v jq >/dev/null 2>&1 || exit 3
+
+output=$(ubus call qmodem base_info "{\"config_section\":\"$section\"}" 2>/dev/null) ||
+	exit 1
+
+raw=$(printf '%s' "$output" |
+	jq -r '(.modem_info // [])[]
+		| select(((.key // "") | ascii_downcase) == "temperature")
+		| (.value // empty)' 2>/dev/null |
+	sed -n '1p')
+[ -n "$raw" ] || exit 4
+
+number=$(printf '%s' "$raw" |
+	sed -n 's/^[^0-9-]*\(-\{0,1\}[0-9][0-9]*\(\.[0-9][0-9]*\)\{0,1\}\).*$/\1/p')
+[ -n "$number" ] || exit 5
+
+# Zero is treated as an absent/unpopulated sensor (qmodem r6 already omits it
+# for FM350, but keep this guard for other vendors and stale cache entries).
+exec awk -v n="$number" 'BEGIN {
+	if (n + 0 > 0 && n + 0 < 200) {
+		printf "%.1f\n", n + 0
+		exit 0
+	}
+	exit 1
+}'

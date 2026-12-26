@@ -251,4 +251,139 @@ kill "$DAEMON_PID"
 wait "$DAEMON_PID"
 DAEMON_PID=""
 
+# --- Multiple temperature sources (CPU / Wi-Fi / 5G modem) -------------------
+MULTI_ROOT="$TEST_ROOT/multi"
+MULTI_SYS="$MULTI_ROOT/sys"
+MULTI_STATUS="$MULTI_ROOT/status"
+MULTI_HELPER="$MULTI_ROOT/modem-helper"
+MULTI_MODEM1="$MULTI_ROOT/modem1.temp"
+MULTI_MODEM2="$MULTI_ROOT/modem2.temp"
+MULTI_PWM="$MULTI_SYS/class/hwmon/hwmon2/pwm1"
+
+mkdir -p "$MULTI_SYS/class/thermal/thermal_zone0" \
+	"$MULTI_SYS/class/hwmon/hwmon0" \
+	"$MULTI_SYS/class/hwmon/hwmon1" \
+	"$MULTI_SYS/class/hwmon/hwmon2"
+printf '%s\n' cpu-thermal > "$MULTI_SYS/class/thermal/thermal_zone0/type"
+printf '%s\n' 54000 > "$MULTI_SYS/class/thermal/thermal_zone0/temp"
+printf '%s\n' mt7915_phy0 > "$MULTI_SYS/class/hwmon/hwmon0/name"
+printf '%s\n' 51600 > "$MULTI_SYS/class/hwmon/hwmon0/temp1_input"
+printf '%s\n' mt7921_phy0 > "$MULTI_SYS/class/hwmon/hwmon1/name"
+printf '%s\n' 48000 > "$MULTI_SYS/class/hwmon/hwmon1/temp1_input"
+printf '%s\n' pwmfan > "$MULTI_SYS/class/hwmon/hwmon2/name"
+printf '%s\n' 0 > "$MULTI_PWM"
+printf '%s\n' 1200 > "$MULTI_SYS/class/hwmon/hwmon2/fan1_input"
+
+cat > "$MULTI_HELPER" <<EOF
+#!/bin/sh
+if [ "\$1" = "--list" ]; then
+	printf 'modem1\nmodem2\n'
+	exit 0
+fi
+case "\$1" in
+	modem1) cat "$MULTI_MODEM1" 2>/dev/null ;;
+	modem2) cat "$MULTI_MODEM2" 2>/dev/null ;;
+	*) exit 2 ;;
+esac
+EOF
+chmod +x "$MULTI_HELPER"
+printf '%s\n' 62.5 > "$MULTI_MODEM1"
+printf '%s\n' 0 > "$MULTI_MODEM2"
+
+multi_run() {
+	FANCONTROL_SYSFS_ROOT="$MULTI_SYS" \
+	FANCONTROL_STATUS_FILE="$MULTI_STATUS" \
+	FANCONTROL_MODEM_HELPER="$MULTI_HELPER" \
+		"$BINARY" -k 0 -K 0 -t 40 -x 75 -s 64 -m 255 "$@"
+}
+
+run_multi_once() {
+	expected="$1"
+	shift
+	printf '%s\n' 0 > "$MULTI_PWM"
+	multi_run -1 "$@"
+	assert_file_value "$MULTI_PWM" "$expected"
+}
+
+# Probe lists every discovered source and honours selected IDs passed with -S.
+probe=$(FANCONTROL_SYSFS_ROOT="$MULTI_SYS" FANCONTROL_MODEM_HELPER="$MULTI_HELPER" \
+	"$BINARY" -p -S cpu -S wifi:mt7915_phy0 -S modem:modem1)
+for token in '"id":"cpu"' '"id":"wifi:mt7915_phy0"' '"id":"wifi:mt7921_phy0"' \
+	'"id":"modem:modem1"' '"id":"modem:modem2"' '"modem temperature unavailable"' ; do
+	printf '%s' "$probe" | grep -Fq "$token" || fail "probe output missing $token"
+done
+
+# Legacy configuration (no -S) still controls from the CPU sensor.
+run_multi_once 140
+
+# Selected sources use the highest valid reading: modem1 (62.5) beats Wi-Fi (51.6).
+run_multi_once 186 -S wifi:mt7915_phy0 -S modem:modem1
+# An unselected hot source must not affect the result.
+run_multi_once 127 -S wifi:mt7915_phy0
+# CPU 54.0 is used when selected explicitly, or as the legacy fallback.
+run_multi_once 140 -S cpu -S wifi:none
+# All selected sources unavailable -> fail-safe PWM.
+run_multi_once 255 -S wifi:none
+printf '%s\n' 0 > "$MULTI_MODEM1"
+run_multi_once 255 -S modem:modem1
+run_multi_once 140 -S cpu -S modem:modem1
+printf '%s\n' 62.5 > "$MULTI_MODEM1"
+
+# The modem helper cache survives hwmon renumbering: key is the hwmon name.
+mv "$MULTI_SYS/class/hwmon/hwmon0" "$MULTI_SYS/class/hwmon/hwmon7"
+run_multi_once 186 -S modem:modem1 -S wifi:mt7915_phy0
+mv "$MULTI_SYS/class/hwmon/hwmon7" "$MULTI_SYS/class/hwmon/hwmon0"
+
+# Running daemon writes the structured runtime file consumed by rpcd/dashboard.
+printf '%s\n' 0 > "$MULTI_PWM"
+FANCONTROL_SYSFS_ROOT="$MULTI_SYS" \
+FANCONTROL_STATUS_FILE="$MULTI_STATUS" \
+FANCONTROL_MODEM_HELPER="$MULTI_HELPER" \
+	"$BINARY" -k 0 -K 0 -t 40 -x 75 -s 64 -m 255 -i 1 \
+	-S cpu -S wifi:mt7915_phy0 -S modem:modem1 &
+DAEMON_PID=$!
+attempt=0
+while [ "$attempt" -lt 30 ] && [ ! -s "$MULTI_STATUS.json" ]; do
+	attempt=$((attempt + 1))
+	sleep 0.1
+done
+[ -s "$MULTI_STATUS.json" ] || fail "runtime status JSON was not written"
+for token in '"status":"running"' '"driving_source":"modem:modem1"' '"id":"modem:modem1"' \
+	'"selected":true' '"driving":true' '"pwm_max":255' '"curve":' ; do
+	grep -Fq "$token" "$MULTI_STATUS.json" || fail "status JSON missing $token"
+done
+grep -Fq '"error":""' "$MULTI_STATUS.json" || fail "status JSON unexpectedly reports an error"
+kill "$DAEMON_PID"
+wait "$DAEMON_PID"
+DAEMON_PID=""
+[ ! -e "$MULTI_STATUS.json" ] || fail "runtime status JSON was not cleaned up"
+
+# --- Wi-Fi chip identity: mt7915e driver serves both MT7915 and MT7916 --------
+# The driver always names hwmon "mt7915_phyN"; the actual chip comes from the
+# PCI ID so the UI does not mislabel an MT7916 card.
+CHIP_ROOT="$TEST_ROOT/chip"
+CHIP_SYS="$CHIP_ROOT/sys"
+mkdir -p "$CHIP_SYS/class/thermal/thermal_zone0" \
+	"$CHIP_SYS/class/hwmon/hwmon0/device/device" \
+	"$CHIP_SYS/class/hwmon/hwmon1/device/device" \
+	"$CHIP_SYS/class/hwmon/hwmon2"
+printf '%s\n' cpu-thermal > "$CHIP_SYS/class/thermal/thermal_zone0/type"
+printf '%s\n' 50000 > "$CHIP_SYS/class/thermal/thermal_zone0/temp"
+printf '%s\n' mt7915_phy5 > "$CHIP_SYS/class/hwmon/hwmon0/name"
+printf '%s\n' 45000 > "$CHIP_SYS/class/hwmon/hwmon0/temp1_input"
+printf '%s\n' 0x14c3 > "$CHIP_SYS/class/hwmon/hwmon0/device/device/vendor"
+printf '%s\n' 0x7906 > "$CHIP_SYS/class/hwmon/hwmon0/device/device/device"
+printf '%s\n' mt7915_phy6 > "$CHIP_SYS/class/hwmon/hwmon1/name"
+printf '%s\n' 46000 > "$CHIP_SYS/class/hwmon/hwmon1/temp1_input"
+printf '%s\n' 0x14c3 > "$CHIP_SYS/class/hwmon/hwmon1/device/device/vendor"
+printf '%s\n' 0x7915 > "$CHIP_SYS/class/hwmon/hwmon1/device/device/device"
+printf '%s\n' pwmfan > "$CHIP_SYS/class/hwmon/hwmon2/name"
+printf '%s\n' 0 > "$CHIP_SYS/class/hwmon/hwmon2/pwm1"
+probe=$(FANCONTROL_SYSFS_ROOT="$CHIP_SYS" FANCONTROL_MODEM_HELPER=/nonexistent \
+	"$BINARY" -p)
+for token in '"id":"wifi:mt7915_phy5"' '"name":"MT7916 · phy5"' \
+	'"id":"wifi:mt7915_phy6"' '"name":"MT7915 · phy6"' ; do
+	printf '%s' "$probe" | grep -Fq "$token" || fail "PCI identity probe missing $token: $probe"
+done
+
 printf '%s\n' "All fancontrol tests passed"

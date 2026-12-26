@@ -1,17 +1,15 @@
 {
 	"luci-app-fancontrol": {
-		"description": "Grant access to Fan Control",
+		"description": "Grant access to Fan Control status and settings",
 		"read": {
-			"uci": [ "fancontrol" ],
 			"ubus": {
-				"service": [ "list" ]
-			},
-			"file": {
-				"/var/run/fancontrol.status": [ "read" ]
+				"fancontrol": [ "status" ]
 			}
 		},
 		"write": {
-			"uci": [ "fancontrol" ]
+			"ubus": {
+				"fancontrol": [ "save" ]
+			}
 		}
 	}
 }

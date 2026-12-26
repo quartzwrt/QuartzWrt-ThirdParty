@@ -1,0 +1,450 @@
+#!/bin/sh
+#
+# rpcd API for luci-app-fancontrol (QuartzWrt fork).
+#   status : saved UCI configuration + live fancontrol runtime (or a safe probe)
+#   save   : validate, write UCI, restart fancontrol, roll back on failure
+#
+# The browser never talks to UCI/sysfs directly. All writes are validated here
+# and the daemon writes the structured runtime file consumed by status.
+
+. /usr/share/libubox/jshn.sh
+. /lib/functions.sh
+
+STATUS_JSON="${FANCONTROL_STATUS_JSON:-/var/run/fancontrol.status.json}"
+STATUS_LEGACY="${FANCONTROL_STATUS_FILE:-/var/run/fancontrol.status}"
+FANCONTROL_BIN="${FANCONTROL_BIN:-/usr/bin/fancontrol}"
+FANCONTROL_INIT="${FANCONTROL_INIT:-/etc/init.d/fancontrol}"
+FANCONTROL_CONFIG="${FANCONTROL_CONFIG:-/etc/config/fancontrol}"
+
+CFG_SOURCES=""
+
+fail_json() {
+	printf '{"ok":false,"error":"%s"}\n' "$1"
+	exit 0
+}
+
+is_integer() {
+	case "${1#-}" in
+		''|*[!0-9]*) return 1 ;;
+	esac
+	[ "$1" != "-" ]
+}
+
+is_bool() {
+	case "$1" in 0|1) return 0 ;; *) return 1 ;; esac
+}
+
+is_safe_name() {
+	case "$1" in
+		''|*[!A-Za-z0-9_.+-]*) return 1 ;;
+	esac
+	return 0
+}
+
+is_safe_path() {
+	case "$1" in
+		/*) ;;
+		*) return 1 ;;
+	esac
+	case "$1" in
+		*[!A-Za-z0-9_./:@+-]*) return 1 ;;
+	esac
+	return 0
+}
+
+valid_source_id() {
+	case "$1" in
+		cpu) return 0 ;;
+		modem:*)
+			local rest="${1#modem:}"
+			[ -n "$rest" ] && [ "${#rest}" -le 32 ] || return 1
+			case "$rest" in *[!A-Za-z0-9_]*) return 1 ;; esac
+			return 0
+			;;
+		wifi:*)
+			local rest="${1#wifi:}"
+			[ -n "$rest" ] && [ "${#rest}" -le 80 ] || return 1
+			case "$rest" in *[!A-Za-z0-9_.:#-]*) return 1 ;; esac
+			return 0
+			;;
+	esac
+	return 1
+}
+
+append_cfg_source() {
+	CFG_SOURCES="${CFG_SOURCES:+$CFG_SOURCES }$1"
+}
+
+load_config() {
+	config_load fancontrol
+	config_get_bool cfg_enabled settings enabled 0
+	config_get cfg_start_temp settings start_temp 45
+	config_get cfg_full_speed_temp settings full_speed_temp 85
+	config_get cfg_hysteresis settings hysteresis 3
+	config_get cfg_start_speed settings start_speed 64
+	config_get cfg_max_speed settings max_speed 255
+	config_get cfg_kick_speed settings kick_speed 255
+	config_get cfg_kick_ms settings kick_ms 500
+	config_get cfg_fail_safe_speed settings fail_safe_speed 255
+	config_get cfg_exit_speed settings exit_speed 255
+	config_get cfg_interval settings interval 5
+	config_get cfg_temp_div settings temp_div 1000
+	config_get_bool cfg_debug settings debug 0
+	config_get cfg_thermal_file settings thermal_file auto
+	config_get cfg_thermal_zone settings thermal_zone auto
+	config_get cfg_fan_file settings fan_file auto
+	config_get cfg_fan_hwmon settings fan_hwmon auto
+	config_get cfg_enable_file settings enable_file auto
+	config_get cfg_cooling_device settings cooling_device auto
+
+	CFG_SOURCES=""
+	config_list_foreach settings temp_sources append_cfg_source
+	[ -n "$CFG_SOURCES" ] || CFG_SOURCES="cpu"
+}
+
+build_config_json() {
+	json_init
+	json_add_boolean enabled "$cfg_enabled"
+	json_add_int start_temp "$cfg_start_temp"
+	json_add_int full_speed_temp "$cfg_full_speed_temp"
+	json_add_int hysteresis "$cfg_hysteresis"
+	json_add_int start_speed "$cfg_start_speed"
+	json_add_int max_speed "$cfg_max_speed"
+	json_add_int kick_speed "$cfg_kick_speed"
+	json_add_int kick_ms "$cfg_kick_ms"
+	json_add_int fail_safe_speed "$cfg_fail_safe_speed"
+	json_add_int exit_speed "$cfg_exit_speed"
+	json_add_int interval "$cfg_interval"
+	json_add_int temp_div "$cfg_temp_div"
+	json_add_boolean debug "$cfg_debug"
+	json_add_string thermal_file "$cfg_thermal_file"
+	json_add_string thermal_zone "$cfg_thermal_zone"
+	json_add_string fan_file "$cfg_fan_file"
+	json_add_string fan_hwmon "$cfg_fan_hwmon"
+	json_add_string enable_file "$cfg_enable_file"
+	json_add_string cooling_device "$cfg_cooling_device"
+	json_add_array temp_sources
+	for src in $CFG_SOURCES; do
+		json_add_string "" "$src"
+	done
+	json_close_array
+	CONFIG_JSON=$(json_dump)
+}
+
+probe_json() {
+	local out
+
+	set -- "$FANCONTROL_BIN" -p -T "$cfg_thermal_file" -Z "$cfg_thermal_zone" -d "$cfg_temp_div"
+	for src in $CFG_SOURCES; do
+		valid_source_id "$src" || continue
+		set -- "$@" -S "$src"
+	done
+	out=$("$@" 2>/dev/null) || return 1
+	case "$out" in
+		"{"*) printf '%s' "$out"; return 0 ;;
+	esac
+	return 1
+}
+
+runtime_json() {
+	local raw ts now age max_age
+
+	RUNNING=false
+	RUNTIME=null
+	[ -r "$STATUS_JSON" ] || return 0
+	raw=$(cat "$STATUS_JSON" 2>/dev/null) || return 0
+	ts=$(printf '%s' "$raw" | sed -n 's/.*"ts":[[:space:]]*\([0-9][0-9]*\).*/\1/p' | sed -n '1p')
+	case "$ts" in
+		'') return 0 ;;
+	esac
+	is_integer "$cfg_interval" || cfg_interval=5
+	now=$(date +%s)
+	age=$((now - ts))
+	max_age=$((cfg_interval * 3 + 10))
+	if [ "$age" -ge -30 ] && [ "$age" -le "$max_age" ]; then
+		RUNTIME="$raw"
+		RUNNING=true
+		return 0
+	fi
+}
+
+cmd_status() {
+	local probe
+
+	load_config
+	build_config_json
+	runtime_json
+	if [ "$RUNNING" != true ]; then
+		probe=$(probe_json 2>/dev/null || true)
+		if [ -n "$probe" ]; then
+			RUNTIME="$probe"
+		fi
+	fi
+	printf '{"ok":true,"running":%s,"config":%s,"runtime":%s}\n' \
+		"$RUNNING" "$CONFIG_JSON" "$RUNTIME"
+}
+
+validate_config_values() {
+	is_bool "$in_enabled" || fail_json "enabled 必须是布尔值"
+	is_bool "$in_debug" || fail_json "debug 必须是布尔值"
+
+	for pair in \
+		"start_temp:$in_start_temp:-100:200" \
+		"full_speed_temp:$in_full_speed_temp:-99:250" \
+		"hysteresis:$in_hysteresis:0:50" \
+		"start_speed:$in_start_speed:1:255" \
+		"max_speed:$in_max_speed:1:255" \
+		"kick_speed:$in_kick_speed:0:255" \
+		"kick_ms:$in_kick_ms:0:10000" \
+		"fail_safe_speed:$in_fail_safe_speed:0:255" \
+		"exit_speed:$in_exit_speed:0:255" \
+		"interval:$in_interval:1:300" \
+		"temp_div:$in_temp_div:1:1000000"; do
+		name=${pair%%:*}
+		rest=${pair#*:}
+		value=${rest%%:*}
+		rest=${rest#*:}
+		min=${rest%%:*}
+		max=${rest#*:}
+		is_integer "$value" || fail_json "$name 必须是整数"
+		[ "$value" -ge "$min" ] && [ "$value" -le "$max" ] ||
+			fail_json "$name 超出允许范围"
+	done
+
+	[ "$in_full_speed_temp" -gt "$in_start_temp" ] ||
+		fail_json "全速温度必须高于起转温度"
+	[ "$in_max_speed" -ge "$in_start_speed" ] ||
+		fail_json "最大输出不能低于最低运行转速"
+	if [ "$in_kick_ms" -gt 0 ] && [ "$in_kick_speed" -eq 0 ]; then
+		fail_json "开启启动助推时 PWM 不能为 0"
+	fi
+
+	if [ "$in_thermal_file" != "auto" ] && ! is_safe_path "$in_thermal_file"; then
+		fail_json "温度输入路径无效"
+	fi
+	if [ "$in_thermal_zone" != "auto" ] && ! is_safe_name "$in_thermal_zone"; then
+		fail_json "热区类型无效"
+	fi
+	if [ "$in_fan_file" != "auto" ] && ! is_safe_path "$in_fan_file"; then
+		fail_json "PWM 输出路径无效"
+	fi
+	if [ "$in_fan_hwmon" != "auto" ] && ! is_safe_name "$in_fan_hwmon"; then
+		fail_json "hwmon 名称无效"
+	fi
+	if [ "$in_enable_file" != "auto" ] && ! is_safe_path "$in_enable_file"; then
+		fail_json "PWM 模式控制路径无效"
+	fi
+	case "$in_cooling_device" in
+		auto|none) ;;
+		*) is_safe_path "$in_cooling_device" || fail_json "内核散热设备路径无效" ;;
+	esac
+
+	validated_sources=""
+	seen=" "
+	for src in $in_sources; do
+		valid_source_id "$src" || fail_json "温度来源格式无效"
+		case "$seen" in
+			*" $src "*) fail_json "温度来源不能重复" ;;
+		esac
+		seen="$seen$src "
+		validated_sources="${validated_sources:+$validated_sources }$src"
+	done
+	[ -n "$validated_sources" ] || fail_json "至少需要选择一个温度来源"
+}
+
+uci_set_all() {
+	uci -q set "fancontrol.settings.enabled=$in_enabled" || return 1
+	uci -q set "fancontrol.settings.start_temp=$in_start_temp" || return 1
+	uci -q set "fancontrol.settings.full_speed_temp=$in_full_speed_temp" || return 1
+	uci -q set "fancontrol.settings.hysteresis=$in_hysteresis" || return 1
+	uci -q set "fancontrol.settings.start_speed=$in_start_speed" || return 1
+	uci -q set "fancontrol.settings.max_speed=$in_max_speed" || return 1
+	uci -q set "fancontrol.settings.kick_speed=$in_kick_speed" || return 1
+	uci -q set "fancontrol.settings.kick_ms=$in_kick_ms" || return 1
+	uci -q set "fancontrol.settings.fail_safe_speed=$in_fail_safe_speed" || return 1
+	uci -q set "fancontrol.settings.exit_speed=$in_exit_speed" || return 1
+	uci -q set "fancontrol.settings.interval=$in_interval" || return 1
+	uci -q set "fancontrol.settings.temp_div=$in_temp_div" || return 1
+	uci -q set "fancontrol.settings.debug=$in_debug" || return 1
+	uci -q set "fancontrol.settings.thermal_file=$in_thermal_file" || return 1
+	uci -q set "fancontrol.settings.thermal_zone=$in_thermal_zone" || return 1
+	uci -q set "fancontrol.settings.fan_file=$in_fan_file" || return 1
+	uci -q set "fancontrol.settings.fan_hwmon=$in_fan_hwmon" || return 1
+	uci -q set "fancontrol.settings.enable_file=$in_enable_file" || return 1
+	uci -q set "fancontrol.settings.cooling_device=$in_cooling_device" || return 1
+	uci -q delete fancontrol.settings.temp_sources >/dev/null 2>&1 || true
+	for src in $validated_sources; do
+		uci -q add_list "fancontrol.settings.temp_sources=$src" || return 1
+	done
+	uci -q commit fancontrol || return 1
+	return 0
+}
+
+restore_config() {
+	local backup="$1"
+
+	uci -q revert fancontrol >/dev/null 2>&1 || true
+	if [ -f "$backup" ]; then
+		cp "$backup" "$FANCONTROL_CONFIG" 2>/dev/null || true
+	fi
+}
+
+force_failsafe() {
+	local hw p
+
+	for hw in /sys/class/hwmon/hwmon*; do
+		[ -r "$hw/name" ] || continue
+		[ "$(cat "$hw/name" 2>/dev/null)" = "pwmfan" ] || continue
+		for p in "$hw"/pwm*; do
+			[ -w "$p" ] || continue
+			channel="${p##*/}"
+			channel="${channel#pwm}"
+			case "$channel" in
+				''|*[!0-9]*) continue ;;
+			esac
+			printf '255\n' > "$p" 2>/dev/null || true
+		done
+	done
+}
+
+rollback_and_failsafe() {
+	restore_config "$backup_file"
+	"$FANCONTROL_INIT" stop >/dev/null 2>&1 || true
+	rm -f "$STATUS_LEGACY" "$STATUS_JSON"
+	if [ "$old_enabled" = 1 ]; then
+		"$FANCONTROL_INIT" start >/dev/null 2>&1 || true
+	fi
+	force_failsafe
+}
+
+cmd_save() {
+	local input started wait_count
+
+	# Read the rpcd argument JSON before any helper (uci) can consume stdin.
+	# `read` returns non-zero at EOF when rpcd omits a trailing newline.
+	input=""
+	read -r input || true
+	[ -n "$input" ] || fail_json "缺少请求内容"
+
+	load_config
+	old_enabled="$cfg_enabled"
+	json_load "$input" || fail_json "请求不是有效的 JSON"
+
+	json_get_var in_enabled enabled || fail_json "缺少 enabled 字段"
+	json_get_var in_start_temp start_temp || fail_json "缺少 start_temp 字段"
+	json_get_var in_full_speed_temp full_speed_temp || fail_json "缺少 full_speed_temp 字段"
+	json_get_var in_hysteresis hysteresis || fail_json "缺少 hysteresis 字段"
+	json_get_var in_start_speed start_speed || fail_json "缺少 start_speed 字段"
+	json_get_var in_max_speed max_speed || fail_json "缺少 max_speed 字段"
+	json_get_var in_kick_speed kick_speed || fail_json "缺少 kick_speed 字段"
+	json_get_var in_kick_ms kick_ms || fail_json "缺少 kick_ms 字段"
+	json_get_var in_fail_safe_speed fail_safe_speed || fail_json "缺少 fail_safe_speed 字段"
+	json_get_var in_exit_speed exit_speed || fail_json "缺少 exit_speed 字段"
+	json_get_var in_interval interval || fail_json "缺少 interval 字段"
+	json_get_var in_temp_div temp_div || fail_json "缺少 temp_div 字段"
+	json_get_var in_debug debug || fail_json "缺少 debug 字段"
+	json_get_var in_thermal_file thermal_file || fail_json "缺少 thermal_file 字段"
+	json_get_var in_thermal_zone thermal_zone || fail_json "缺少 thermal_zone 字段"
+	json_get_var in_fan_file fan_file || fail_json "缺少 fan_file 字段"
+	json_get_var in_fan_hwmon fan_hwmon || fail_json "缺少 fan_hwmon 字段"
+	json_get_var in_enable_file enable_file || fail_json "缺少 enable_file 字段"
+	json_get_var in_cooling_device cooling_device || fail_json "缺少 cooling_device 字段"
+	json_is_a temp_sources array || fail_json "temp_sources 必须是数组"
+	json_get_values in_sources temp_sources
+	[ -n "$in_sources" ] || fail_json "至少需要选择一个温度来源"
+	[ -n "$in_thermal_file" ] || fail_json "thermal_file 不能为空"
+	[ -n "$in_thermal_zone" ] || fail_json "thermal_zone 不能为空"
+	[ -n "$in_fan_file" ] || fail_json "fan_file 不能为空"
+	[ -n "$in_fan_hwmon" ] || fail_json "fan_hwmon 不能为空"
+	[ -n "$in_enable_file" ] || fail_json "enable_file 不能为空"
+	[ -n "$in_cooling_device" ] || fail_json "cooling_device 不能为空"
+
+	validate_config_values
+
+	backup_file="/tmp/fancontrol-uci.$$"
+	cp "$FANCONTROL_CONFIG" "$backup_file" 2>/dev/null || fail_json "无法备份当前配置"
+	[ -x "$FANCONTROL_INIT" ] || {
+		rm -f "$backup_file"
+		fail_json "风扇控制服务未安装"
+	}
+
+	if ! uci_set_all; then
+		restore_config "$backup_file"
+		rm -f "$backup_file"
+		fail_json "写入配置失败，已保留原配置"
+	fi
+
+	"$FANCONTROL_INIT" stop >/dev/null 2>&1 || true
+	rm -f "$STATUS_LEGACY" "$STATUS_JSON"
+
+	if [ "$in_enabled" = 1 ]; then
+		started=0
+		if "$FANCONTROL_INIT" start >/dev/null 2>&1; then
+			started=1
+		fi
+		wait_count=0
+		while [ "$started" = 1 ] && [ "$wait_count" -lt 6 ]; do
+			[ -s "$STATUS_JSON" ] && break
+			# BusyBox sleep in OpenWrt rejects fractional seconds.
+			sleep 1
+			wait_count=$((wait_count + 1))
+		done
+		if [ "$started" != 1 ] || [ ! -s "$STATUS_JSON" ]; then
+			rollback_and_failsafe
+			rm -f "$backup_file"
+			fail_json "风扇控制服务启动失败，已恢复原配置并写入保护转速"
+		fi
+	fi
+
+	rm -f "$backup_file"
+	cmd_status
+}
+
+list_methods() {
+	cat <<'EOF'
+{
+	"status": {},
+	"save": {
+		"enabled": "Boolean",
+		"start_temp": "Integer",
+		"full_speed_temp": "Integer",
+		"hysteresis": "Integer",
+		"start_speed": "Integer",
+		"max_speed": "Integer",
+		"kick_speed": "Integer",
+		"kick_ms": "Integer",
+		"fail_safe_speed": "Integer",
+		"exit_speed": "Integer",
+		"interval": "Integer",
+		"temp_div": "Integer",
+		"debug": "Boolean",
+		"thermal_file": "String",
+		"thermal_zone": "String",
+		"fan_file": "String",
+		"fan_hwmon": "String",
+		"enable_file": "String",
+		"cooling_device": "String",
+		"temp_sources": "Array"
+	}
+}
+EOF
+}
+
+case "$1" in
+	list)
+		list_methods
+		;;
+	call)
+		case "$2" in
+			status)
+				cmd_status
+				;;
+			save)
+				cmd_save
+				;;
+			*)
+				printf '{"ok":false,"error":"unknown method"}\n'
+				;;
+		esac
+		;;
+esac

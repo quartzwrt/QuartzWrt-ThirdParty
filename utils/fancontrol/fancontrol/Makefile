@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=fancontrol
-PKG_VERSION:=2.2.0
+PKG_VERSION:=2.3.0
 PKG_RELEASE:=1
 
 PKG_LICENSE:=MIT
@@ -40,6 +40,8 @@ define Package/fancontrol/install
 	$(INSTALL_BIN) $(PKG_BUILD_DIR)/fancontrol $(1)/usr/bin/fancontrol
 	$(INSTALL_DIR) $(1)/etc/config
 	$(INSTALL_CONF) ./files/fancontrol.config $(1)/etc/config/fancontrol
+	$(INSTALL_DIR) $(1)/usr/libexec
+	$(INSTALL_BIN) ./files/fancontrol-modem-temp $(1)/usr/libexec/fancontrol-modem-temp
 	$(INSTALL_DIR) $(1)/etc/init.d
 	$(INSTALL_BIN) ./files/fancontrol.init $(1)/etc/init.d/fancontrol
 endef

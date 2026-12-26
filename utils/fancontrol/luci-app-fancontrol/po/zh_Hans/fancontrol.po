@@ -1,8 +1,8 @@
 msgid ""
 msgstr ""
-"Project-Id-Version: luci-app-fancontrol 2.2.0\n"
-"PO-Revision-Date: 2026-07-30 00:00+0800\n"
-"Last-Translator: JiaY-shi <shi05275@163.com>\n"
+"Project-Id-Version: luci-app-fancontrol 2.3.0\n"
+"PO-Revision-Date: 2026-12-26 12:00+0800\n"
+"Last-Translator: QuartzWrt\n"
 "Language-Team: Chinese (Simplified Han script)\n"
 "Language: zh_Hans\n"
 "MIME-Version: 1.0\n"
@@ -10,284 +10,500 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=1; plural=0;\n"
 
-msgid "Kernel cooling device"
-msgstr "内核散热设备"
+msgid "Keep at least one temperature source selected."
+msgstr "至少保留一个温度来源参与温控。"
 
-msgid "Use auto for a single pwm-fan device, an explicit cooling_device path for multiple fans, or none when kernel fan control is already handled elsewhere."
-msgstr "单个 pwm-fan 设备使用 auto；多个风扇需指定对应的 cooling_device 路径；已通过其他方式处理内核风扇控制时使用 none。"
+msgid "Enter a start temperature from -100 to 200 °C."
+msgstr "起转温度需在 -100 到 200 °C 之间。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:173
-msgid ""
-"After starting, the fan stops only after temperature falls this many degrees "
-"below the start temperature. This prevents rapid on/off cycling."
-msgstr "风扇启动后，温度需要降到比启动温度低这么多度时才会停转，避免风扇频繁启停。"
+msgid "Enter a full-speed temperature from -99 to 250 °C."
+msgstr "全速温度需在 -99 到 250 °C 之间。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:143
-msgid ""
-"Automatic detection works on most devices. Select explicit sysfs entries "
-"only when necessary."
-msgstr "自动检测适用于大多数设备，仅在必要时手动指定 sysfs 项。"
-
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:238
-msgid ""
-"Brief PWM applied when a stopped fan starts. It helps fans that cannot start "
-"reliably at low duty. Set to 0 together with a zero duration to disable."
-msgstr "风扇从停止状态启动时短暂使用的 PWM，可帮助低占空比下无法可靠启动的风扇。将此项和助推时长都设为 0 可禁用。"
-
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:122
-msgid "Collecting data..."
-msgstr "正在采集数据..."
-
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:111
-msgid ""
-"Configure a continuous PWM curve based on device temperature. Automatic "
-"hardware detection is suitable for most devices."
-msgstr "根据设备温度配置连续 PWM 调速曲线。自动硬件检测适用于大多数设备。"
-
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:145
-msgid ""
-"Controls startup assistance and fail-safe behavior. Full-speed safety "
-"defaults are recommended."
-msgstr "控制启动助推和故障保护行为，建议保留默认的全速安全设置。"
-
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:141
-msgid "Controls when the fan starts and how its speed rises with temperature."
-msgstr "控制风扇何时启动，以及转速如何随温度升高。"
-
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:263
-msgid "Debug logging"
-msgstr "调试日志"
-
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:232
-msgid ""
-"Divides the raw sensor value before control calculations. Standard Linux "
-"temperature inputs use 1000; sensors reporting whole degrees use 1."
-msgstr "进行控制计算前用于换算传感器原始值。标准 Linux 温度输入使用 1000，直接报告摄氏度的传感器使用 1。"
-
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:147
-msgid "Enable"
-msgstr "启用"
-
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:98
-msgid "Enter \"auto\" or an absolute sysfs path."
-msgstr "请输入 \"auto\" 或 sysfs 绝对路径。"
-
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:110
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/root/usr/share/luci/menu.d/luci-app-fancontrol.json:3
-msgid "Fan Control"
-msgstr "风扇控制"
-
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:84
-msgid "Fan speed"
-msgstr "风扇转速"
-
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:89
-msgid "Fault"
-msgstr "故障"
-
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:158
-msgid "Full-speed temperature"
-msgstr "全速温度"
-
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:165
 msgid "Full-speed temperature must be higher than start temperature."
-msgstr "全速温度必须高于启动温度。"
+msgstr "全速温度必须高于起转温度。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/root/usr/share/rpcd/acl.d/luci-app-fancontrol.json:3
-msgid "Grant access to Fan Control"
-msgstr "授予风扇控制访问权限"
+msgid "Hysteresis must be a whole number from 0 to 50 °C."
+msgstr "停止回差需为 0 到 50 °C 之间的整数。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:142
-msgid "Hardware"
-msgstr "硬件"
+msgid "Minimum running speed must be a whole number from 1% to 100%."
+msgstr "最低运行转速需为 1% 到 100% 之间的整数。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:185
-msgid "Highest PWM allowed by the curve. A value of 255 means 100% duty cycle."
-msgstr "温控曲线允许的最高 PWM，255 表示 100% 占空比。"
+msgid "Minimum running speed must not exceed maximum output."
+msgstr "最低运行转速不能高于最大输出。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:244
-msgid "How long the startup kick is applied. Unit: milliseconds."
-msgstr "启动助推持续的时间，单位为毫秒。"
+msgid "Maximum output must be a whole number from 1% to 100%."
+msgstr "最大输出需为 1% 到 100% 之间的整数。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:196
-msgid ""
-"How often the temperature is read and the PWM output is updated. Unit: "
-"seconds."
-msgstr "读取温度并更新 PWM 输出的时间间隔，单位为秒。"
+msgid "Polling interval must be a whole number from 1 to 300 seconds."
+msgstr "轮询间隔需为 1 到 300 秒之间的整数。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:215
-msgid "Hwmon device name"
-msgstr "Hwmon 设备名称"
+msgid "Kick PWM must be a whole number from 0% to 100%."
+msgstr "启动助推 PWM 需为 0% 到 100% 之间的整数。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:179
-msgid ""
-"Lowest PWM used while the fan is running. Increase it if the fan stalls or "
-"cannot maintain rotation. Range: 1–255."
-msgstr "风扇运行时使用的最低 PWM。如果风扇停转或无法持续旋转，请提高此值。范围：1–255。"
+msgid "Kick duration must be a whole number from 0 to 10000 ms."
+msgstr "助推持续时间需为 0 到 10000 ms 之间的整数。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:181
-msgid "Maximum PWM"
-msgstr "最大 PWM"
+msgid "Kick PWM must be non-zero when kick duration is enabled."
+msgstr "开启助推时，启动助推 PWM 不能为 0。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:188
-msgid "Maximum PWM must not be lower than minimum running PWM."
-msgstr "最大 PWM 不得低于最低运行 PWM。"
+msgid "Fail-safe PWM must be a whole number from 0% to 100%."
+msgstr "失效保护值需为 0% 到 100% 之间的整数。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:175
-msgid "Minimum running PWM"
-msgstr "最低运行 PWM"
+msgid "Exit PWM must be a whole number from 0% to 100%."
+msgstr "退出保护值需为 0% 到 100% 之间的整数。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:71
-msgid "None"
-msgstr "无"
+msgid "Select at least one temperature source."
+msgstr "至少需要选择一个温度来源。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:224
-msgid ""
-"Optional pwmN_enable path used to select manual PWM mode. With \"auto\", the "
-"matching control is used when available."
-msgstr "用于选择手动 PWM 模式的可选 pwmN_enable 路径。设为 \"auto\" 时会自动使用匹配的控制项。"
+msgid "This field cannot be empty."
+msgstr "此项不能为空。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:88
-msgid "PWM device"
-msgstr "PWM 设备"
+msgid "Temperature divisor must be a whole number from 1 to 1000000."
+msgstr "温度分度需为 1 到 1000000 之间的整数。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:220
-msgid "PWM mode control"
-msgstr "PWM 模式控制"
+msgid "Unavailable"
+msgstr "不可用"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:82
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:209
-msgid "PWM output"
-msgstr "PWM 输出"
+msgid "Current driver"
+msgstr "当前驱动"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:162
-msgid ""
-"PWM rises linearly and reaches the configured maximum at this temperature. "
-"Unit: °C."
-msgstr "PWM 随温度线性升高，并在此温度达到设定的最大值，单位为 °C。"
+msgid "Cached"
+msgstr "缓存读数"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:255
-msgid ""
-"PWM used when the temperature sensor cannot be read. Keeping 255 is the "
-"safest choice."
-msgstr "温度传感器读取失败时使用的 PWM。保持 255 是最安全的选择。"
+msgid "{n} selected"
+msgstr "已选 {n} 个来源"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:261
-msgid ""
-"PWM written when the service stops. Keeping the fan at full speed avoids "
-"losing cooling after an unexpected exit."
-msgstr "服务停止时写入的 PWM。保持风扇全速可避免服务意外退出后失去散热。"
+msgid "service disabled"
+msgstr "服务已停用"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:192
-msgid "Polling interval"
-msgstr "轮询间隔"
+msgid "service not running"
+msgstr "服务未运行"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:218
-msgid ""
-"Preferred hwmon name when PWM output is automatic. The pwmfan driver is "
-"preferred by default."
-msgstr "自动选择 PWM 输出时优先使用的 hwmon 名称，默认优先选择 pwmfan 驱动。"
+msgid "effective {temp} °C"
+msgstr "有效温度 {temp} °C"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:207
-msgid ""
-"Preferred thermal zone type when temperature input is automatic, for example "
-"cpu_top_thermal. Leave as \"auto\" unless several sensors are available."
-msgstr "自动选择温度输入时优先使用的 thermal zone 类型，例如 cpu_top_thermal。除非存在多个传感器，否则保持 \"auto\"。"
+msgid "no available source"
+msgstr "无可用来源"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:150
-msgid "Run the controller and apply this temperature curve."
-msgstr "运行风扇控制器并应用此温控曲线。"
+msgid "Unavailable sources can be unchecked"
+msgstr "可取消勾选失效来源"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:77
+msgid "Unchecking a source does not delete it"
+msgstr "取消勾选不会删除来源配置"
+
+msgid "Automatic fan control is disabled."
+msgstr "自动温控已停用。"
+
+msgid "The fan currently follows the kernel thermal policy or the default PWM state; selected sources are not used until control is enabled."
+msgstr "风扇当前由内核散热策略或默认 PWM 状态控制；启用自动温控前，所选来源不会参与调速。"
+
+msgid "Fan control service is not running."
+msgstr "风扇控制服务未运行。"
+
+msgid "The readings below are sensor probes only; the fan is not being controlled by this configuration."
+msgstr "以下数值仅为传感器探测结果，风扇当前不受此配置控制。"
+
+msgid "All selected temperature sources are unavailable."
+msgstr "全部已选温度来源不可用。"
+
+msgid "The controller is using the fail-safe PWM value to keep the fan running. Check the sensor connections or select another available source."
+msgstr "正在按保护值运行以避免风扇停转。请检查传感器连接，或选择其他可用来源。"
+
+msgid "{n} selected temperature source(s) are unavailable."
+msgstr "{n} 个已选温度来源不可用。"
+
+msgid "They are excluded from control; the fan still follows the highest reading among the remaining valid sources."
+msgstr "已从控制中排除；风扇仍按其余有效来源中的最高温调速。"
+
+msgid "Disabled"
+msgstr "已停用"
+
+msgid "Automatic control is off"
+msgstr "温控未启用"
+
+msgid "Enable automatic control to use the selected sources"
+msgstr "启用自动温控后才会按所选来源调速"
+
+msgid "Service is disabled"
+msgstr "服务已停用"
+
+msgid "No speed data"
+msgstr "暂无转速数据"
+
+msgid "Not running"
+msgstr "未运行"
+
+msgid "Service is not running"
+msgstr "服务未运行"
+
+msgid "No active controller"
+msgstr "当前没有运行中的控制器"
+
+msgid "Protecting"
+msgstr "保护中"
+
+msgid "Fail-safe PWM"
+msgstr "保护 PWM"
+
+msgid "No available selected temperature source"
+msgstr "没有可用的已选温度来源"
+
+msgid "Fail-safe PWM {pwm} / 255"
+msgstr "保护 PWM {pwm} / 255"
+
+msgid "No tachometer reading"
+msgstr "未读取到转速反馈"
+
+msgid "RPM feedback"
+msgstr "转速反馈"
+
+msgid "Standby"
+msgstr "待机"
+
 msgid "Running"
 msgstr "运行中"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:75
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:113
-msgid "Runtime Status"
-msgstr "运行状态"
+msgid "Below start temperature"
+msgstr "低于起转温度"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:144
-msgid "Safety"
-msgstr "安全"
+msgid "Highest selected source"
+msgstr "所选来源最高温"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:251
-msgid "Sensor failure PWM"
-msgstr "传感器故障 PWM"
+msgid "Highest source"
+msgstr "最高来源"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:257
-msgid "Service exit PWM"
-msgstr "服务退出 PWM"
+msgid "Currently driven by"
+msgstr "当前由"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:138
-msgid "Settings"
-msgstr "设置"
+msgid "Control curve: starts at {start} °C and {startPct}%, reaches {maxPct}% at {full} °C."
+msgstr "控制曲线：{start} °C 起转 {startPct}%，{full} °C 达到 {maxPct}%。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:234
-msgid "Start kick PWM"
-msgstr "启动助推 PWM"
+msgid "Temperature range {start} to {full} °C, current {temp} °C"
+msgstr "温控区间 {start} 到 {full} °C，当前 {temp} °C"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:247
-msgid "Start kick PWM must be non-zero when a kick duration is configured."
-msgstr "配置启动助推时长时，启动助推 PWM 不能为零。"
+msgid "Temperature range {start} to {full} °C"
+msgstr "温控区间 {start} 到 {full} °C"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:240
-msgid "Start kick duration"
-msgstr "启动助推时长"
+msgid "Measured temperature and PWM samples collected while this page is open."
+msgstr "本次打开页面后采集的温度与 PWM 采样。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:152
-msgid "Start temperature"
-msgstr "启动温度"
+msgid "Automatic fan control is disabled. Enable it to collect a curve."
+msgstr "自动温控已停用，启用后才会采集曲线。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:169
-msgid "Stop hysteresis"
-msgstr "停转回差"
+msgid "Collecting temperature and PWM samples…"
+msgstr "正在采集温度与 PWM 采样…"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:77
-msgid "Stopped"
-msgstr "已停止"
+msgid "{start} °C starts · {pct}%"
+msgstr "{start} °C 起转 · {pct}%"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:80
+msgid "{full} °C full speed · {pct}%"
+msgstr "{full} °C 全速 · {pct}%"
+
+msgid "Current {temp} °C · {pct}%"
+msgstr "当前 {temp} °C · {pct}%"
+
+msgid "Range {min}–{max} °C"
+msgstr "显示区间 {min}–{max} °C"
+
+msgid "Auto-detect"
+msgstr "自动识别"
+
+msgid "Detected PWM output {path}; kernel fan trip points are coordinated by the service."
+msgstr "已识别 PWM 输出 {path}；内核风扇触发点由本服务协调。"
+
+msgid "Automatic detection is used unless explicit hardware paths are selected."
+msgstr "未显式指定硬件路径时使用自动识别。"
+
+msgid "The fan control service did not return valid data."
+msgstr "风扇控制服务没有返回有效数据。"
+
+msgid "Unable to read fan control status."
+msgstr "无法读取风扇控制状态。"
+
+msgid "Fix the highlighted fields before saving."
+msgstr "请先修正标记的输入项再保存。"
+
+msgid "Save failed."
+msgstr "保存失败。"
+
+msgid "Saved and applied."
+msgstr "已保存并应用。"
+
+msgid "Unsaved changes discarded."
+msgstr "已放弃未保存的更改。"
+
+msgid "System"
+msgstr "系统"
+
+msgid "Fan Control"
+msgstr "风扇控制"
+
+msgid "Automatically adjust the fan using the highest temperature among the selected sources. If a source fails, the remaining valid sources stay in control; if none remain, the fail-safe PWM is used."
+msgstr "按已选温度来源中的最高温自动调节风扇；来源失效时继续使用其余有效来源，全部失效时按保护值运行。"
+
+msgid "Automatic fan control is on"
+msgstr "自动温控已启用"
+
+msgid "Automatic fan control is off"
+msgstr "自动温控已停用"
+
+msgid "Reading fan status…"
+msgstr "正在读取风扇状态…"
+
+msgid "Collecting the saved configuration and current temperature sources."
+msgstr "正在获取已保存配置与当前温度来源。"
+
+msgid "Retry"
+msgstr "重试"
+
+msgid "Current control state"
+msgstr "当前控制状态"
+
+msgid "Control range"
+msgstr "温控区间"
+
+msgid "{temp} °C starts"
+msgstr "{temp} °C 起转"
+
+msgid "{temp} °C full speed"
+msgstr "{temp} °C 全速"
+
+msgid "PWM output"
+msgstr "PWM 输出"
+
+msgid "Fan speed"
+msgstr "风扇转速"
+
+msgid "Temperature sources"
+msgstr "温控依据"
+
+msgid "Select the sensors that participate in control; the highest reading wins."
+msgstr "勾选参与调速的传感器；有效温度取所选来源中的最高值。"
+
+msgid "Highest wins"
+msgstr "取最高温"
+
+msgid "{n} source(s)"
+msgstr "{n} 个来源"
+
+msgid "Not found"
+msgstr "未发现"
+
+msgid "Recent samples"
+msgstr "最近采样"
+
 msgid "Temperature"
 msgstr "温度"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:140
-msgid "Temperature Curve"
-msgstr "温控曲线"
+msgid "Now"
+msgstr "现在"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:226
+msgid "Updated every 2 seconds"
+msgstr "每 2 秒刷新"
+
+msgid "Temperature and PWM share the 0–100 scale"
+msgstr "温度与 PWM 共用 0–100 刻度"
+
+msgid "Fan curve"
+msgstr "风扇曲线"
+
+msgid "PWM rises linearly between the start and full-speed temperatures; hysteresis prevents rapid on/off cycling."
+msgstr "在起转温度与全速温度之间线性提升 PWM；回差用于避免频繁启停。"
+
+msgid "Start temperature"
+msgstr "起转温度"
+
+msgid "The fan stays off below this temperature when it is not already running."
+msgstr "低于此温度且已停转时，风扇保持停止。"
+
+msgid "Full-speed temperature"
+msgstr "全速温度"
+
+msgid "The curve reaches maximum output at this temperature."
+msgstr "到达后输出最大 PWM。"
+
+msgid "Stop hysteresis"
+msgstr "停止回差"
+
+msgid "The fan stops only after dropping this far below the start temperature."
+msgstr "启动后需再降这么多才停转。"
+
+msgid "Minimum running speed"
+msgstr "最低运行转速"
+
+msgid "PWM {raw} / 255"
+msgstr "对应 PWM {raw} / 255"
+
+msgid "Maximum output"
+msgstr "最大输出"
+
+msgid "Polling interval"
+msgstr "轮询间隔"
+
+msgid "seconds"
+msgstr "秒"
+
+msgid "How often temperature is read and PWM is updated."
+msgstr "温度采样与控制输出的周期。"
+
+msgid "Startup and protection"
+msgstr "启动与保护"
+
+msgid "Full-speed protection values affect thermal safety; confirm the fan and airflow before lowering them."
+msgstr "全速保护值关系到过热安全，修改前请确认风道与风扇规格。"
+
+msgid "Start kick PWM"
+msgstr "启动助推 PWM"
+
+msgid "Briefly applied when a stopped fan starts, to overcome static friction."
+msgstr "停转风扇起转时短暂施加，帮助克服静摩擦。"
+
+msgid "Kick duration"
+msgstr "助推持续时间"
+
+msgid "Set PWM to 0% or duration to 0 ms to disable the kick."
+msgstr "PWM 设为 0% 或持续时间为 0 ms 可关闭助推。"
+
+msgid "Sensor failure PWM"
+msgstr "传感器失效时"
+
+msgid "Used when all selected sources are unavailable. Keeping 100% is the safest choice."
+msgstr "全部所选来源不可用时使用。建议保持 100%。"
+
+msgid "Service exit PWM"
+msgstr "服务退出时"
+
+msgid "Written when the service stops or restarts, so a sensor failure cannot stop the fan."
+msgstr "守护进程停止或重启前写入，避免传感器失效导致风扇停转。"
+
+msgid "Current protection values:"
+msgstr "当前保护值："
+
+msgid "fail-safe {fail}% when all sources fail; {exit}% on service exit."
+msgstr "全部来源失效时 {fail}%；服务退出时 {exit}%。"
+
+msgid "Hardware and kernel coordination"
+msgstr "硬件与内核协调"
+
+msgid "Kernel cooling device"
+msgstr "内核散热设备"
+
+msgid "CPU / SoC temperature input"
+msgstr "CPU / SoC 温度输入"
+
+msgid "Use auto or an absolute thermal zone / hwmon tempN_input path."
+msgstr "使用 auto，或填入 thermal zone / hwmon tempN_input 的绝对路径。"
+
+msgid "Preferred thermal zone type"
+msgstr "首选热区类型"
+
+msgid "Preferred type when CPU temperature is auto-detected, for example cpu-thermal."
+msgstr "自动发现 CPU 温度时的首选热区类型，例如 cpu-thermal。"
+
+msgid "Use auto or an absolute hwmon pwmN path. cooling_device cur_state is not a PWM output."
+msgstr "使用 auto，或填入 hwmon pwmN 的绝对路径。cooling_device cur_state 不是 PWM 输出。"
+
+msgid "Hwmon device name"
+msgstr "Hwmon 设备名"
+
+msgid "Preferred hwmon name when PWM output is automatic; pwmfan is preferred by default."
+msgstr "自动选择 PWM 输出时的首选 hwmon 名称；默认优先 pwmfan。"
+
+msgid "PWM mode control"
+msgstr "PWM 模式控制"
+
+msgid "Optional pwmN_enable path used to select manual PWM mode; normally auto."
+msgstr "可选的 pwmN_enable 路径，用于切换手动 PWM 模式；通常保持 auto。"
+
+msgid "auto for a single pwm-fan device, an explicit cooling_device path for multiple fans, or none when handled elsewhere."
+msgstr "单个 pwm-fan 设备使用 auto；多风扇时指定 cooling_device 路径；已由其他方式处理时使用 none。"
+
 msgid "Temperature divisor"
-msgstr "温度除数"
+msgstr "温度分度"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:87
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:198
-msgid "Temperature input"
-msgstr "温度输入"
+msgid "Divides the raw CPU sensor value; standard Linux thermal inputs use 1000."
+msgstr "对 CPU 传感器的原始值做除法；标准 Linux 温度输入使用 1000。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:156
-msgid ""
-"The fan remains off below this temperature and starts at the minimum running "
-"PWM when it is reached. Unit: °C."
-msgstr "低于此温度时风扇保持停止；达到此温度时，以最低运行 PWM 启动。单位为 °C。"
+msgid "Debug logging"
+msgstr "调试日志"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:204
-msgid "Thermal zone type"
-msgstr "温度区域类型"
+msgid "Write temperature, source and PWM values to the system log at every poll."
+msgstr "每次轮询都将温度、来源与 PWM 写入系统日志。"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:202
-msgid ""
-"Use \"auto\" to select a CPU or SoC thermal sensor, or enter an absolute "
-"thermal zone or hwmon tempN_input path."
-msgstr "使用 \"auto\" 自动选择 CPU 或 SoC 温度传感器，也可输入 thermal zone 或 hwmon tempN_input 的绝对路径。"
+msgid "Save settings"
+msgstr "保存设置"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:213
-msgid ""
-"Use \"auto\" to select a writable hwmon pwmN output, or enter its absolute "
-"path. cooling_device cur_state is not a PWM output."
-msgstr "使用 \"auto\" 自动选择可写的 hwmon pwmN 输出，也可输入其绝对路径。cooling_device cur_state 不是 PWM 输出。"
+msgid "Unsaved changes"
+msgstr "有未保存的更改"
 
-#: /home/shi/document/c-service/fancontrol/luci-app-fancontrol/htdocs/luci-static/resources/view/fancontrol.js:266
-msgid ""
-"Write temperature, PWM and RPM values to the system log at every polling "
-"interval."
-msgstr "每次轮询时将温度、PWM 和 RPM 数值写入系统日志。"
+msgid "All changes saved"
+msgstr "所有更改已保存"
+
+msgid "Saving restarts the fan control service immediately"
+msgstr "保存后立即重启风扇控制服务"
+
+msgid "Discard"
+msgstr "放弃更改"
+
+msgid "Saving…"
+msgstr "正在保存…"
+
+msgid "Save & apply"
+msgstr "保存并应用"
+
+msgid "CPU / SoC"
+msgstr "CPU / SoC"
+
+msgid "No CPU temperature sensor found"
+msgstr "未发现 CPU 温度传感器"
+
+msgid "The daemon could not resolve a readable CPU/SoC thermal sensor."
+msgstr "守护进程未能找到可读的 CPU / SoC 温度传感器。"
+
+msgid "5G modem"
+msgstr "5G 模组"
+
+msgid "No 5G modem temperature source found"
+msgstr "未发现 5G 模组温度来源"
+
+msgid "qmodem is not installed, no modem is configured, or the modem does not report temperature."
+msgstr "未安装 qmodem、未配置模组，或当前模组不提供温度。"
+
+msgid "Wi-Fi module"
+msgstr "Wi‑Fi 模组"
+
+msgid "No Wi-Fi temperature sensor found"
+msgstr "未发现 Wi‑Fi 温度传感器"
+
+msgid "The current Wi-Fi driver does not expose a readable hwmon/thermal temperature interface."
+msgstr "当前无线驱动没有暴露可读的 hwmon / thermal 温度接口。"
+
+msgid "no readable thermal sensor was found"
+msgstr "未找到可读的温度传感器"
+
+msgid "temperature read failed"
+msgstr "温度读取失败"
+
+msgid "source not found"
+msgstr "未找到该温度来源"
+
+msgid "modem temperature unavailable"
+msgstr "模组温度不可用"
+
+msgid "modem read failed; using cached reading"
+msgstr "模组读取失败，正在使用缓存读数"
+
+msgid "Fan control page failed to render"
+msgstr "风扇控制页面渲染失败"
+
+msgid "Bundle entry point window.QuartzFancontrol.mount() is missing."
+msgstr "缺少前端入口 window.QuartzFancontrol.mount()。"
+
+msgid "Fan control frontend bundle is missing"
+msgstr "缺少风扇控制前端资源"
+
+msgid "Run dev/build.sh and commit the bundle under root/www/luci-static/resources/quartz-fancontrol/."
+msgstr "请运行 dev/build.sh 并将产物提交到 root/www/luci-static/resources/quartz-fancontrol/。"
+
+msgid "Curve preview (unsaved)"
+msgstr "曲线预览（未保存）"
